@@ -5,6 +5,9 @@ library(leaflet)
 library(visdat)
 library(DT)
 library(shinydashboard)
+library(rintrojs)
+
+source("/home/rstudio/app/general.R")
 
 id = c("b49a2978-0e30-4748-a99f-9301d17ae119", 
        "6a948a1c-7e23-4d99-b1c1-ec578d0d3159",
@@ -21,7 +24,7 @@ ui <- dashboardPage(
                   
                   tags$li(
                     a(
-                      strong("ABOUT DwCviewer"),
+                      strong("ABOUT"),
                       height = 40,
                       href = "https://gitlab.com/bencretois/dwcaviewer",
                       title = "",
@@ -36,6 +39,8 @@ ui <- dashboardPage(
   dashboardSidebar(
     sidebarMenu(
       menuItem(
+        "Dataset loader",
+        tabName = "summ",
         textInput(inputId = "ID", 
                   label = "Choose a dataset ID", ""),
         actionButton(inputId = "run", 
@@ -51,15 +56,42 @@ ui <- dashboardPage(
   
   dashboardBody(
     
-    tabItems(
-      # Second tab content
-      tabItem(tabName = "event",
-              h2("Displaying the event table"),
-              fluidPage(
-                DTOutput('table')
-              )
+    fluidRow(
+      column(
+        width = 12,
+        introBox(
+          bsButton("patients", 
+                   label = "PATIENTS", 
+                   icon = icon("user"), 
+                   style = "success"),
+          bsButton("antimicrobials", 
+                   label = "ANTIMICROBIALS", 
+                   icon = icon("spinner", class = "spinner-box"), 
+                   style = "success"),
+          bsButton("diagnostics", 
+                   label = "DIAGNOSTICS", 
+                   icon = icon("flask", class = "flask-box"), 
+                   style = "success"),
+          bsButton("outcome", 
+                   label = "OUTCOME", 
+                   icon = icon("thumbs-o-up"), 
+                   style = "success"),
+          data.step = 2, data.intro = intro$text[2])
       )
-    )
+    ),
+    
+      fluidRow(
+        id= "summ",
+        box(plotOutput('sex')),
+        box(plotOutput('lifestage')),
+        box(plotOutput('genus')),
+      ),
+      
+      fluidPage(
+        id = 'event',
+        DTOutput('table')
+      ),
+    
   )
 )  
   
@@ -87,6 +119,15 @@ server <- function(input, output){
     })
   
   output$table = renderDataTable(as.data.frame(table_reactive()[1]))
+  
+  output$sex <- renderPlot({ggplot(data=as.data.frame(table_reactive()[2]), aes(x=sex)) +
+    geom_bar()})
+  
+  output$lifestage <- renderPlot({ggplot(data=as.data.frame(table_reactive()[2]), aes(x=lifeStage)) +
+      geom_bar()})
+  
+  output$genus <- renderPlot({ggplot(data=as.data.frame(table_reactive()[2]), aes(x=genus)) +
+      geom_bar()})
 
   
 }
