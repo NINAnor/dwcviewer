@@ -25,9 +25,7 @@ RUN apt-get update -qq && apt-get -y --no-install-recommends install \
     shiny \ 
     xml2 \
     DT \
-    shinydashboard \
-    rintrojs
-
+    shinydashboard
 
 # Install the R packages
 #RUN R -e "install.packages('tidyverse',dependencies=TRUE, repos='http://cran.rstudio.com/')"
