@@ -1,36 +1,20 @@
 # Use the rocker image as a base image
-FROM rocker/rstudio:4.0.5
+FROM rocker/tidyverse
 
-# Install system packages
-RUN apt-get update -qq && apt-get -y --no-install-recommends install \
-  libxml2-dev \
-  libcairo2-dev \
-  libsqlite-dev \
-  libmariadbd-dev \
-  libmariadbclient-dev \
-  libpq-dev \
-  libssh2-1-dev \
-  unixodbc-dev \
-  libsasl2-dev \
-  && install2.r --error \
+RUN apt-get update -qq && \
+    apt-get install -qq libxt-dev r-cran-cairo
+
+RUN install2.r --error \
     --deps TRUE \
-    tidyverse \
-    dplyr \
-    devtools \
-    formatR \
-    remotes \
-    selectr \
-    caTools \
-    BiocManager \
     shiny \ 
+    shinydashboard \
+    shinyBS \
     xml2 \
     DT \
-    shinydashboard
+    leaflet \
+    rintrojs \
+    
 
-# Install the R packages
-#RUN R -e "install.packages('tidyverse',dependencies=TRUE, repos='http://cran.rstudio.com/')"
-#RUN R -e "install.packages('shiny',dependencies=TRUE, repos='http://cran.rstudio.com/')"
-#RUN R -e "install.packages('plotly',dependencies=TRUE, repos='http://cran.rstudio.com/')"
-#RUN R -e "install.packages('xml2',dependencies=TRUE, repos='http://cran.rstudio.com/')"
-#RUN R -e "install.packages('leaflet',dependencies=TRUE, repos='http://cran.rstudio.com/')"
-#RUN R -e "install.packages('DT',dependencies=TRUE, repos='http://cran.rstudio.com/')"
+# Create a dir to map downloads to the app
+RUN mkdir -p /benjamin.cretois/Downloads/
+
