@@ -18,5 +18,5 @@ RUN install2.r --error \
 RUN mkdir -p /benjamin.cretois/Downloads/
 
 WORKDIR /app
-COPY . ./
+COPY ./
 
