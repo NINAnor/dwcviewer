@@ -12,9 +12,11 @@ RUN install2.r --error \
     xml2 \
     DT \
     leaflet \
-    rintrojs \
+    rintrojs 
     
-
 # Create a dir to map downloads to the app
 RUN mkdir -p /benjamin.cretois/Downloads/
+
+WORKDIR /app
+COPY . ./
 
