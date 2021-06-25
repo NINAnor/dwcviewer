@@ -2,7 +2,6 @@ library(shiny)
 library(tidyverse)
 library(xml2)
 library(leaflet)
-library(visdat)
 library(DT)
 library(shinydashboard)
 library(rintrojs)
@@ -41,16 +40,17 @@ ui <- dashboardPage(
     sidebarMenu(
       menuItem(
         "Dataset loader",
-        tabName = "summ",
-        fileInput(inputId = "ID", 
-                  label = "Choose a dataset ID", 
+        tabName = "Upload",
+        fileInput(inputId = "upload", 
+                  label = "Choose a dataset to upload", 
                   accept = ".zip"),
         actionButton(inputId = "run", 
                      label = "Upload zip file")),
       
-      menuItem("Event table", 
-               tabName = "event", 
-               icon = icon("th"))
+      menuItem(
+        "Event table", 
+        tabName = "event", 
+        icon = icon("th"))
     )
   ),
   
@@ -58,41 +58,22 @@ ui <- dashboardPage(
   
   dashboardBody(
     
-    fluidRow(
-      column(
-        width = 12,
-        introBox(
-          bsButton("patients", 
-                   label = "SUMMARY", 
-                   icon = icon("chart-bar"), 
-                   style = "success"),
-          bsButton("antimicrobials", 
-                   label = "EVENT", 
-                   icon = icon("table", class = "spinner-box"), 
-                   style = "success"),
-          bsButton("diagnostics", 
-                   label = "OCCURRENCE", 
-                   icon = icon("table", class = "flask-box"), 
-                   style = "success"),
-          bsButton("outcome", 
-                   label = "MAP", 
-                   icon = icon("map-marker-alt"), 
-                   style = "success"))
-      )
-    ),
-    
+    tabItems(
+      tabName="Upload",
       fluidRow(
-        id= "summ",
         box(plotOutput('sex')),
         box(plotOutput('lifestage')),
         box(plotOutput('genus')),
-      ),
-      
+        ),
+    ),
+    
+    tabItem(
+      tabName="event",
       fluidPage(
-        id = 'event',
         DTOutput('table')
       ),
-    
+    )
+      
   )
 )  
   
@@ -104,13 +85,7 @@ server <- function(input, output){
   # Load the data given the ID of the dataset
   table_reactive = eventReactive(input$run, {
     
-    #dataset = RJSONIO::fromJSON(paste0("http://api.gbif.org/v1/dataset/",
-    #                                                       input$ID,
-    #                                                       "/endpoint"))
-    #endpoint_url <- dataset[[1]]$url 
-    #download.file(endpoint_url, destfile="/home/rstudio/app/data/temp.zip", mode="wb")
-    #unzip ("/home/rstudio/app/data/temp.zip", exdir = "/home/rstudio/app/data/unzip")
-    unzip(input$upload$datapath, list = TRUE)
+    unzip (input$upload$datapath, exdir = "/home/rstudio/app/data/unzip")
     event <- read.csv("/home/rstudio/app/data/unzip/event.txt", sep="\t", encoding = "UTF-8") %>% select(-id)
     occurrence <- read.csv("/home/rstudio/app/data/unzip/occurrence.txt", sep="\t", encoding = "UTF-8") %>% select(-id) 
     meta <- read_xml("/home/rstudio/app/data/unzip/eml.xml") %>% as_list()
@@ -130,65 +105,38 @@ server <- function(input, output){
   output$genus <- renderPlot({ggplot(data=as.data.frame(table_reactive()[2]), aes(x=genus)) +
       geom_bar()})
   
-  
-  output$table <- renderUI({
-    div(
-      style = "position: relative",
-      tabBox(
-        id = "box_pat2",
-        width = NULL,
-        height = 400,
-        tabPanel(
-          title = "Subspecialties - table",
-          htmlOutput("patients_total"),
-          withSpinner(
-            DT::dataTableOutput("table_pat_all"),
-            type = 4,
-            color = "#d33724",
-            size = 0.7
-          )
-        ),
-        tabPanel(
-          title = "Patient age",
-          div(
-            style = "position: absolute; left: 0.5em; bottom: 0.5em;",
-            dropdown(
-              radioGroupButtons(
-                inputId = "box_pat1.1",
-                label = "Select group", 
-                choiceNames = c("All", "Gender"),
-                choiceValues = c("all", "gender"), 
-                selected = "all", 
-                direction = "vertical"
-              ),
-              size = "xs",
-              icon = icon("gear", class = "opt"), 
-              up = TRUE
-            )
-          ),
-          div(
-            style = "position: absolute; left: 4em; bottom: 0.5em;",
-            dropdown(
-              downloadButton(outputId = "down_age_select", label = "Download plot"),
-              size = "xs",
-              icon = icon("download", class = "opt"), 
-              up = TRUE
-            )
-          ),
-          withSpinner(
-            plotOutput("plot_age_select", height = 300),
-            type = 4,
-            color = "#d33724",
-            size = 0.7
-          )
-        )
-      )
+  # use action buttons as tab selectors
+  update_all <- function(x) {
+    updateSelectInput(session, "tab",
+                      choices = c("", "Patients", "Antimicrobial consumption", "Diagnostics", "Outcome"),
+                      label = "",
+                      selected = x
     )
+  }
+  
+  
+  # DYNAMIC RENDER RULES ----------------------------------------------------
+  
+  observeEvent("", {
+    show("patients_panel")
+    hide("antimicrobials_panel")
+    hide("diagnostics_panel")
+    hide("outcome_panel")
+  }, once = TRUE)
+  
+  observeEvent(input$patients, {
+    show("patients_panel")
+    hide("diagnostics_panel")
+    hide("antimicrobials_panel")
+    hide("outcome_panel")
   })
+  
+  
 
   
 }
 
 # Run the application 
+options(shiny.maxRequestSize=30*1024^2)
 shinyApp(ui = ui, server = server)
-?renderPlot
+

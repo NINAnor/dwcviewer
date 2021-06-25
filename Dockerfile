@@ -1,5 +1,5 @@
 # Use the rocker image as a base image
-FROM rocker/tidyverse
+FROM rocker/geospatial
 
 RUN apt-get update -qq && \
     apt-get install -qq libxt-dev r-cran-cairo
@@ -15,7 +15,7 @@ RUN install2.r --error \
     rintrojs 
     
 # Create a dir to map downloads to the app
-RUN mkdir -p /benjamin.cretois/Downloads/
+RUN mkdir -p /home/benjamin.cretois/Downloads/
 
 WORKDIR /app
 COPY . ./
