@@ -8,9 +8,15 @@ library(DT)
 library(shinydashboard)
 library(rintrojs)
 library(shinyBS)
+library(plotly)
+library(dashboardthemes)
 
 source("/home/rstudio/app/general.R")
+source("/home/rstudio/app/custom_theme.R")
+source("/home/rstudio/app/ui.R")
+source("/home/rstudio/app/server.R")
 
 # Run the application 
 options(shiny.maxRequestSize=30*1024^2)
 shinyApp(ui = ui, server = server)
+

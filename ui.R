@@ -18,37 +18,88 @@ sidebar <- dashboardSidebar(
              fileInput(inputId = "upload",label = "Choose a dataset to upload",accept = ".zip"),
              actionButton(inputId = "run",label = "Upload zip file")),
     
-    menuItem("stats", tabName = "stats", icon = icon("th")),
+    menuItem("Summary", tabName = "stats", icon = icon("chart-bar"),
+             menuSubItem("Observations through time",icon = icon("folder-open"), tabName = "time"),
+             menuSubItem("Other statistics",icon = icon("folder-open"), tabName = "other")),
     
-    menuItem("Event table", tabName = "event", icon = icon("th"))
+    menuItem("Event raw table", tabName = "event", icon = icon("th")),
+    
+    menuItem("Occurrence raw table", tabName = "occ", icon = icon("th")),
+    
+    menuItem("Map", tabName = "map", icon = icon("map-pin")),
+    
+    menuItem("Metadata", tabName = "meta", icon = icon("align-justify"))
+    
   )
 )
 
 body <- dashboardBody(
+  
+  customTheme,
+  
   tabItems(
     tabItem(tabName = "loaddata",
             h2("Dashboard tab content")
     ),
     
-    tabItem(tabName = "stats",
+    tabItem(tabName = "time",
             h2("Display some stats"),
             fluidRow(
-              box(plotOutput('sex')),
-              box(plotOutput('lifestage')),
-              box(plotOutput('genus'))
+              box(plotlyOutput('months'), width = 10),
+              box(plotlyOutput('days'), width = 10)
+            )
+    ),
+    
+    tabItem(tabName = "other",
+            h2("Display some stats"),
+            fluidRow(
+              box(
+                selectInput("taxon","Select a taxonomic level:",
+                              choices = c("Class"= "class",
+                                          "Order" = "order",
+                                          "Family" = "family",
+                                          "Genus" = "genus")),
+                uiOutput("subtaxon")),
+                              
+              box(plotlyOutput('sex')),
+              box(plotlyOutput('lifestage')),
+              box(plotlyOutput('taxon'))
             )
     ),
     tabItem(tabName = "event",
             h2("Event table"),
             fluidPage(
-              DTOutput('table'))
+              DTOutput('table_event'))
+    ),
+    
+    tabItem(tabName = "occ",
+            h2("Event table"),
+            fluidPage(
+              DTOutput('table_occ'))
+    ),
+    
+    tabItem(tabName = "map",
+            h2("Map"),
+            fluidPage(
+              uiOutput("slider"),
+              leafletOutput("map", width = "75%", height = "500"))
+    ),
+    
+    tabItem(tabName = "meta",
+            h2("Metadata"),
+            fluidPage(
+              h4("DOI"),
+              uiOutput("DOI1"), 
+              br(), 
+              h4("Citation"),
+              uiOutput("gbif_citation")
+            )
     )
   )
 )
 
 # Put them together into a dashboardPage
 ui = dashboardPage(
-  skin = "black",
   title = "DwCview",
   header,
   sidebar,
