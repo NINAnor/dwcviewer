@@ -18,13 +18,14 @@ sidebar <- dashboardSidebar(
              fileInput(inputId = "upload",label = "Choose a dataset to upload",accept = ".zip"),
              actionButton(inputId = "run",label = "Upload zip file")),
     
-    menuItem("Summary", tabName = "stats", icon = icon("chart-bar"),
-             menuSubItem("Observations through time",icon = icon("folder-open"), tabName = "time"),
-             menuSubItem("Other statistics",icon = icon("folder-open"), tabName = "other")),
+    menuItem("Statistics", tabName = "stats", icon = icon("chart-bar"),
+             menuSubItem("Summary statistics",icon = icon("folder-open"), tabName = "other"),
+             menuSubItem("Observations through time",icon = icon("stopwatch"), tabName = "time")
+             ),
     
-    menuItem("Event raw table", tabName = "event", icon = icon("th")),
+    menuItem("Raw event table", tabName = "event", icon = icon("th")),
     
-    menuItem("Occurrence raw table", tabName = "occ", icon = icon("th")),
+    menuItem("Raw occurrence table", tabName = "occ", icon = icon("th")),
     
     menuItem("Map", tabName = "map", icon = icon("map-pin")),
     
@@ -59,11 +60,13 @@ body <- dashboardBody(
                                           "Order" = "order",
                                           "Family" = "family",
                                           "Genus" = "genus")),
-                uiOutput("subtaxon")),
+                uiOutput("subtaxon"),
+                uiOutput("years")
+                ),
                               
               box(plotlyOutput('sex')),
               box(plotlyOutput('lifestage')),
-              box(plotlyOutput('taxon'))
+              box(plotlyOutput('taxon_plot'))
             )
     ),
     tabItem(tabName = "event",

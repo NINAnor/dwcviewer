@@ -12,9 +12,58 @@ server <- function(input, output){
     return(out)
   })
   
-  # Set the "variables"
+  # Select a taxonomic group to display
+  output$subtaxon <- renderUI({
+    choices <- unique(occ()[input$taxon])
+    choices <- append(choices, "All", 0)
+    selectInput("subT", "Subset:", 
+                choices = as.character(unlist(choices)),
+                selected = NULL)
+  })
+  
+    # Slider for number of points to be plotted
+  output$years <- renderUI({
+    
+    y <- occ() %>% 
+      select("modified") %>% 
+      mutate(date = as.Date(.$modified)) %>% 
+      mutate(years = as.numeric(format(date, format = "%Y")))
+    
+    sliderInput("years", 
+                label = "Select years to be vizualised", 
+                min = min(y$years, isolate(input$years)),
+                max = max(y$years, isolate(input$years)),
+                value = c(min(y$years, isolate(input$years)), 
+                          max(y$years, isolate(input$years))), # max(nrow(event()), isolate(input$myslider)), 50,
+                ticks = FALSE,
+                step = 1,
+                sep = "")
+  })
+  
+  #####################
+  # Prepare the files #
+  #####################
+  
   event <- reactive({as.data.frame(table_reactive()[1])})
-  occ <- reactive({as.data.frame(table_reactive()[2])})
+  
+  occ <- reactive({
+    
+    df <- as.data.frame(table_reactive()[2])
+    
+    print(input$subT)
+    
+    if(is.null(input$subT) == TRUE){
+      df <- df
+    }
+    
+    
+    else{
+      df <- df#df <- df %>% filter(df[input$taxon] == input$subT)
+    }
+    return(df)
+  }) 
+  
+  
   meta <- reactive({list(table_reactive()[3])})
   
   ### Plot the raw tables ###
@@ -23,11 +72,6 @@ server <- function(input, output){
   
   
   ### SUBMENU STAT ###
-  output$subtaxon <- renderUI({
-    col = input$taxon
-    selectInput("subT", "Subset:", choices = unique(occ()$col))
-  })
-  
   output$sex <- renderPlotly({
     df <- occ() %>% group_by(sex) %>% summarise(n = n()) 
     p <- plot_interactive(df, "sex", "Sex")
@@ -38,14 +82,15 @@ server <- function(input, output){
     p <- plot_interactive(df, "lifeStage", "Life stage")
     ggplotly(p) })
   
-  output$taxon <- renderPlotly({
+  output$taxon_plot <- renderPlotly({
     df <- occ() %>% group_by(occ()[input$taxon]) %>% summarise(n = n()) 
     p <- ggplot(data=df, aes_string(x = input$taxon, y = "n")) + 
       geom_col(data = df, fill='darkgrey') +
       geom_col(data = df[which.max(df[["n"]]),], fill = '#FFA500') +
       theme_classic() +
       theme(axis.text.x = element_text(angle = 45, vjust = 0.5, hjust=1)) +
-      xlab(" ")})
+      xlab(" ")
+    ggplotly(p) })
   
   # Plot date of occurrence
   output$months <- renderPlotly({
