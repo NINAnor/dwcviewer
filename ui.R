@@ -1,5 +1,5 @@
 ## ui.R ##
-header <- dashboardHeader(title = "DwC Viewer",
+header <- dashboardHeader(title = span(img(src = "ln.svg", height = 35), "DwCviewer"),
                           tags$li(
                             a(
                               strong("ABOUT"),
@@ -14,7 +14,7 @@ header <- dashboardHeader(title = "DwC Viewer",
 
 sidebar <- dashboardSidebar(
   sidebarMenu(
-    menuItem("Upload", tabName = "loaddata",
+    menuItem("Upload", tabName = "loaddata", icon = icon('download'),
              fileInput(inputId = "upload",label = "Choose a dataset to upload",accept = ".zip"),
              actionButton(inputId = "run",label = "Upload zip file")),
     
@@ -23,13 +23,26 @@ sidebar <- dashboardSidebar(
              menuSubItem("Observations through time",icon = icon("stopwatch"), tabName = "time")
              ),
     
-    menuItem("Raw event table", tabName = "event", icon = icon("th")),
+    menuItem("Tables", tabName = "tables", icon = icon("th"),
+             menuSubItem("Raw occurrence table", tabName = "occ", icon = icon("th")),
+             menuSubItem("Raw event table", tabName = "event", icon = icon("th"))
+             ),
     
-    menuItem("Raw occurrence table", tabName = "occ", icon = icon("th")),
+    
     
     menuItem("Map", tabName = "map", icon = icon("map-pin")),
     
-    menuItem("Metadata", tabName = "meta", icon = icon("align-justify"))
+    menuItem("Metadata", tabName = "meta", icon = icon("align-justify")),
+    
+
+    selectInput("taxon","Select a taxonomic level:",
+                         choices = c("Class"= "class",
+                                     "Order" = "order",
+                                     "Family" = "family",
+                                     "Genus" = "genus")),
+    uiOutput("subtaxon"),
+    uiOutput("years")
+             
     
   )
 )
@@ -54,19 +67,10 @@ body <- dashboardBody(
     tabItem(tabName = "other",
             h2("Display some stats"),
             fluidRow(
-              box(
-                selectInput("taxon","Select a taxonomic level:",
-                              choices = c("Class"= "class",
-                                          "Order" = "order",
-                                          "Family" = "family",
-                                          "Genus" = "genus")),
-                uiOutput("subtaxon"),
-                uiOutput("years")
-                ),
-                              
               box(plotlyOutput('sex')),
               box(plotlyOutput('lifestage')),
-              box(plotlyOutput('taxon_plot'))
+              box(plotlyOutput('taxon_plot')),
+              box(plotlyOutput('observation'))
             )
     ),
     tabItem(tabName = "event",

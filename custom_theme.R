@@ -3,13 +3,13 @@ customTheme <- shinyDashboardThemeDIY(
   
   ### general
   appFontFamily = "Arial"
-  ,appFontColor = "rgb(0,0,0)"
+  ,appFontColor = "rgb(255,255,255)"
   ,primaryFontColor = "rgb(0,0,0)"
   ,infoFontColor = "rgb(0,0,0)"
   ,successFontColor = "rgb(0,0,0)"
   ,warningFontColor = "rgb(0,0,0)"
   ,dangerFontColor = "rgb(0,0,0)"
-  ,bodyBackColor = "#f5f0e1"
+  ,bodyBackColor = "rgb(255,255,255)"
   
   ### header
   ,logoBackColor = "#ff6e40"

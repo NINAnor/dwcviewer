@@ -12,3 +12,14 @@ ggplot(data=df, aes_string(x = input, y = "n")) +
   theme_classic() +
   theme(axis.text.x = element_text(angle = 45, vjust = 0.5, hjust=1)) +
   xlab(" ")
+
+
+choices <- unique(occ$genus)
+append(choices, "All", 0)
+
+a <- occ %>% 
+  select("modified") %>% 
+  mutate(date = as.Date(.$modified)) %>% 
+  mutate(years = format(date, format = "%Y"))
+
+occ %>% filter(occ["genus"] == "Lagopus") 

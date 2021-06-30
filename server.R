@@ -45,24 +45,15 @@ server <- function(input, output){
   #####################
   
   event <- reactive({as.data.frame(table_reactive()[1])})
+
+  occ <- reactive({as.data.frame(table_reactive()[2])}) 
   
-  occ <- reactive({
+  occ_subset <- eventReactive(input$subT, {
     
-    df <- as.data.frame(table_reactive()[2])
+    if(input$subT == "All"){ df <- occ() }
+    else{ df <- occ() %>% filter(occ()[input$taxon] == input$subT) }
     
-    print(input$subT)
-    
-    if(is.null(input$subT) == TRUE){
-      df <- df
-    }
-    
-    
-    else{
-      df <- df#df <- df %>% filter(df[input$taxon] == input$subT)
-    }
-    return(df)
-  }) 
-  
+  })
   
   meta <- reactive({list(table_reactive()[3])})
   
@@ -73,17 +64,22 @@ server <- function(input, output){
   
   ### SUBMENU STAT ###
   output$sex <- renderPlotly({
-    df <- occ() %>% group_by(sex) %>% summarise(n = n()) 
+    df <- occ_subset() %>% group_by(sex) %>% summarise(n = n()) 
     p <- plot_interactive(df, "sex", "Sex")
     ggplotly(p) })
   
   output$lifestage <- renderPlotly({
-    df <- occ() %>% group_by(lifeStage) %>% summarise(n = n()) 
+    df <- occ_subset() %>% group_by(lifeStage) %>% summarise(n = n()) 
     p <- plot_interactive(df, "lifeStage", "Life stage")
     ggplotly(p) })
   
+  output$observation <- renderPlotly({
+    df <- occ_subset() %>% group_by(basisOfRecord) %>% summarise(n = n()) 
+    p <- plot_interactive(df, "basisOfRecord", "Basis of Record")
+    ggplotly(p) })
+  
   output$taxon_plot <- renderPlotly({
-    df <- occ() %>% group_by(occ()[input$taxon]) %>% summarise(n = n()) 
+    df <- occ_subset() %>% group_by(occ_subset()[input$taxon]) %>% summarise(n = n()) 
     p <- ggplot(data=df, aes_string(x = input$taxon, y = "n")) + 
       geom_col(data = df, fill='darkgrey') +
       geom_col(data = df[which.max(df[["n"]]),], fill = '#FFA500') +
@@ -94,13 +90,13 @@ server <- function(input, output){
   
   # Plot date of occurrence
   output$months <- renderPlotly({
-    df <- df_time(occ(), "months")
+    df <- df_time(occ_subset(), "months")
     p <- plot_interactive(df, "months", "Months")
     ggplotly(p) 
   })
   
   output$days <- renderPlotly({
-    df <- df_time(occ(), "days")
+    df <- df_time(occ_subset(), "days")
     p <- plot_interactive(df, "days", "Days of the week")
     ggplotly(p) 
   })
@@ -130,8 +126,7 @@ server <- function(input, output){
   output$map <- renderLeaflet({ 
     
     leaflet(points()) %>%
-      addProviderTiles(providers$Esri.NatGeoWorldMap,
-                       options = providerTileOptions(noWrap = TRUE)) %>%
+      addTiles() %>%
       addMarkers(lng= ~lon,
                  lat= ~lat)
     
