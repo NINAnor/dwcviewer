@@ -11,6 +11,10 @@ plot_interactive <- function(df, xcol, x_lab){
   
 }
 
+####################
+# PREPARE THE DATA #
+####################
+
 df_time <- function(data, var){
   
   df <- data.frame(date = as.Date(data$modified)) %>% 

@@ -3,10 +3,10 @@ customTheme <- shinyDashboardThemeDIY(
   
   ### general
   appFontFamily = "Arial"
-  ,appFontColor = "rgb(255,255,255)"
+  ,appFontColor = "rgb(0,0,0)"
   ,primaryFontColor = "rgb(0,0,0)"
   ,infoFontColor = "rgb(0,0,0)"
-  ,successFontColor = "rgb(0,0,0)"
+  ,successFontColor = "rgb(200,200,200)"
   ,warningFontColor = "rgb(0,0,0)"
   ,dangerFontColor = "rgb(0,0,0)"
   ,bodyBackColor = "rgb(255,255,255)"
@@ -14,9 +14,9 @@ customTheme <- shinyDashboardThemeDIY(
   ### header
   ,logoBackColor = "#ff6e40"
   
-  ,headerButtonBackColor = "rgb(238,238,238)"
-  ,headerButtonIconColor = "#ffc13b"
-  ,headerButtonBackColorHover = "rgb(210,210,210)"
+  ,headerButtonBackColor = "#ff6e40"
+  ,headerButtonIconColor = "rgb(255,255,255)"
+  ,headerButtonBackColorHover = "#ff6e40"
   ,headerButtonIconColorHover = "rgb(0,0,0)"
   
   ,headerBackColor = "#ffc13b"
@@ -56,9 +56,9 @@ customTheme <- shinyDashboardThemeDIY(
   
   ,sidebarTabBackColorSelected = cssGradientThreeColors(
     direction = "right"
-    ,colorStart = "#ffffed"
-    ,colorMiddle = "#ffffed"
-    ,colorEnd = "#ffffed"
+    ,colorStart = "#ffc13b"
+    ,colorMiddle = "#ffc13b"
+    ,colorEnd = "#ffc13b"
     ,colorStartPos = 0
     ,colorMiddlePos = 30
     ,colorEndPos = 100
@@ -90,7 +90,7 @@ customTheme <- shinyDashboardThemeDIY(
   ,boxDefaultColor = "#ff6e40"
   ,boxPrimaryColor = "rgba(44,222,235,1)"
   ,boxInfoColor = "rgb(210,214,220)"
-  ,boxSuccessColor = "rgb(50,50,50)"
+  ,boxSuccessColor = "#ff6e40"
   ,boxWarningColor = "rgb(244,156,104)"
   ,boxDangerColor = "rgb(255,88,55)"
   
@@ -104,7 +104,7 @@ customTheme <- shinyDashboardThemeDIY(
   
   ### inputs
   ,buttonBackColor = "rgb(235,235,235)"
-  ,buttonTextColor = "rgb(100,100,100)"
+  ,buttonTextColor = "rgb(0,0,0)"
   ,buttonBorderColor = "rgb(200,200,200)"
   ,buttonBorderRadius = 5
   
@@ -113,7 +113,7 @@ customTheme <- shinyDashboardThemeDIY(
   ,buttonBorderColorHover = "rgb(200,200,200)"
   
   ,textboxBackColor = "rgb(255,255,255)"
-  ,textboxBorderColor = "rgb(200,200,200)"
+  ,textboxBorderColor = "rgb(50,50,50)"
   ,textboxBorderRadius = 5
   ,textboxBackColorSelect = "rgb(245,245,245)"
   ,textboxBorderColorSelect = "rgb(200,200,200)"

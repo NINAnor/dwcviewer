@@ -18,8 +18,10 @@ choices <- unique(occ$genus)
 append(choices, "All", 0)
 
 a <- occ %>% 
-  select("modified") %>% 
   mutate(date = as.Date(.$modified)) %>% 
   mutate(years = format(date, format = "%Y"))
 
-occ %>% filter(occ["genus"] == "Lagopus") 
+a_taxon <- a %>% filter(occ["genus"] == "Lagopus") 
+
+a_taxon_years_f1 <- a_taxon %>% filter(a_taxon["years"] <= 2020)
+a_taxon_years_f1f2 <- a_taxon_years_f1 %>% filter(a_taxon_years_f1 >= 2020)

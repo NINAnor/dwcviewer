@@ -12,6 +12,10 @@ server <- function(input, output){
     return(out)
   })
   
+  ############################
+  ### CUSTOM SERVER INPUTS ###
+  ############################
+  
   # Select a taxonomic group to display
   output$subtaxon <- renderUI({
     choices <- unique(occ()[input$taxon])
@@ -21,7 +25,7 @@ server <- function(input, output){
                 selected = NULL)
   })
   
-    # Slider for number of points to be plotted
+  # Select years to display
   output$years <- renderUI({
     
     y <- occ() %>% 
@@ -34,7 +38,7 @@ server <- function(input, output){
                 min = min(y$years, isolate(input$years)),
                 max = max(y$years, isolate(input$years)),
                 value = c(min(y$years, isolate(input$years)), 
-                          max(y$years, isolate(input$years))), # max(nrow(event()), isolate(input$myslider)), 50,
+                          max(y$years, isolate(input$years))),
                 ticks = FALSE,
                 step = 1,
                 sep = "")
@@ -43,26 +47,59 @@ server <- function(input, output){
   #####################
   # Prepare the files #
   #####################
-  
-  event <- reactive({as.data.frame(table_reactive()[1])})
 
-  occ <- reactive({as.data.frame(table_reactive()[2])}) 
+  event <- reactive({as.data.frame(table_reactive()[1] )%>% 
+      mutate(date = as.Date(.$modified)) %>% 
+      mutate(years = format(date, format = "%Y"))}) 
   
-  occ_subset <- eventReactive(input$subT, {
+  event_subset <- eventReactive(input$years, {
     
-    if(input$subT == "All"){ df <- occ() }
-    else{ df <- occ() %>% filter(occ()[input$taxon] == input$subT) }
+    df <- event()
+    df_years_f1 <- df %>% filter(df["years"] >= input$years[1])
+    df_years_f1f2 <- df_years_f1 %>% filter(df_years_f1["years"] <= input$years[2])
+    return(df_years_f1f2)
     
   })
   
+  
+
+  occ <- reactive({as.data.frame(table_reactive()[2]) %>% 
+      mutate(date = as.Date(.$modified)) %>% 
+      mutate(years = format(date, format = "%Y"))}) 
+  
+  occ_subset <- eventReactive(
+    {input$subT 
+    input$years}, {
+    
+    if(input$subT == "All"){ 
+      df <- occ()
+      df_years_f1 <- df %>% filter(df["years"] >= input$years[1])
+      df_years_f1f2 <- df_years_f1 %>% filter(df_years_f1["years"] <= input$years[2])
+      return(df_years_f1f2)
+      }
+      
+    else{ 
+      df_taxon <- occ() %>% filter(occ()[input$taxon] == input$subT)
+      df_taxon_years_f1 <- df_taxon %>% filter(df_taxon["years"] >= input$years[1])
+      df_taxon_years_f1f2 <- df_taxon_years_f1 %>% filter(df_taxon_years_f1["years"] <= input$years[2])
+      return(df_taxon_years_f1f2)
+      }
+    
+  })
+  
+  
   meta <- reactive({list(table_reactive()[3])})
+  ######################
+  ### SUBMENU TABLES ###
+  ######################
   
-  ### Plot the raw tables ###
-  output$table_event = renderDataTable(event())
-  output$table_occ = renderDataTable(occ())
+  output$table_event = renderDataTable(event_subset())
+  output$table_occ = renderDataTable(occ_subset())
   
-  
+  ####################
   ### SUBMENU STAT ###
+  ####################
+  
   output$sex <- renderPlotly({
     df <- occ_subset() %>% group_by(sex) %>% summarise(n = n()) 
     p <- plot_interactive(df, "sex", "Sex")
@@ -80,15 +117,13 @@ server <- function(input, output){
   
   output$taxon_plot <- renderPlotly({
     df <- occ_subset() %>% group_by(occ_subset()[input$taxon]) %>% summarise(n = n()) 
-    p <- ggplot(data=df, aes_string(x = input$taxon, y = "n")) + 
-      geom_col(data = df, fill='darkgrey') +
-      geom_col(data = df[which.max(df[["n"]]),], fill = '#FFA500') +
-      theme_classic() +
-      theme(axis.text.x = element_text(angle = 45, vjust = 0.5, hjust=1)) +
-      xlab(" ")
+    p <- plot_interactive(df, input$taxon, "Taxon")
     ggplotly(p) })
   
-  # Plot date of occurrence
+  ################################
+  ### SUBMENU OBS THROUGH TIME ###
+  ################################
+  
   output$months <- renderPlotly({
     df <- df_time(occ_subset(), "months")
     p <- plot_interactive(df, "months", "Months")
@@ -101,38 +136,33 @@ server <- function(input, output){
     ggplotly(p) 
   })
   
+  ###############
   ### MAP TAB ###
-  
-  # Slider for number of points to be plotted
-  output$slider <- renderUI({
-    sliderInput("myslider", "Slider text", 1,
-                max(nrow(event()), isolate(input$myslider)), 50,
-                ticks = FALSE,
-                step = 10)
-  })
+  ###############
   
   points <- reactive({
     
-    for_map <- event() %>% 
+    for_map <- event_subset() %>% 
       dplyr::select(lon = decimalLongitude, lat = decimalLatitude) %>% 
-      drop_na() %>% 
-      slice(1:input$myslider)
-    
+      drop_na() 
     return(for_map)
   
   })
   
-  # Plot the map
   output$map <- renderLeaflet({ 
     
     leaflet(points()) %>%
       addTiles() %>%
       addMarkers(lng= ~lon,
-                 lat= ~lat)
+                 lat= ~lat,
+                 clusterOptions = markerClusterOptions())
     
     })
   
+  ####################
   ### METADATA TAB ###
+  ####################
+  
   output$DOI1 <- renderUI({
     attr(meta()$eml$additionalMetadata$metadata$gbif$citation,"identifier")
     })

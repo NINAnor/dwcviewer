@@ -28,8 +28,6 @@ sidebar <- dashboardSidebar(
              menuSubItem("Raw event table", tabName = "event", icon = icon("th"))
              ),
     
-    
-    
     menuItem("Map", tabName = "map", icon = icon("map-pin")),
     
     menuItem("Metadata", tabName = "meta", icon = icon("align-justify")),
@@ -57,7 +55,7 @@ body <- dashboardBody(
     ),
     
     tabItem(tabName = "time",
-            h2("Display some stats"),
+            h2("Observations through time"),
             fluidRow(
               box(plotlyOutput('months'), width = 10),
               box(plotlyOutput('days'), width = 10)
@@ -65,7 +63,7 @@ body <- dashboardBody(
     ),
     
     tabItem(tabName = "other",
-            h2("Display some stats"),
+            h2("Summary statistics"),
             fluidRow(
               box(plotlyOutput('sex')),
               box(plotlyOutput('lifestage')),
@@ -74,22 +72,22 @@ body <- dashboardBody(
             )
     ),
     tabItem(tabName = "event",
-            h2("Event table"),
+            h2("Raw event table"),
             fluidPage(
               DTOutput('table_event'))
     ),
     
     tabItem(tabName = "occ",
-            h2("Event table"),
+            h2("Raw occurrence table"),
             fluidPage(
               DTOutput('table_occ'))
     ),
     
     tabItem(tabName = "map",
-            h2("Map"),
+            h2("Geographical distribution of observations"),
             fluidPage(
               uiOutput("slider"),
-              leafletOutput("map", width = "75%", height = "500"))
+              leafletOutput("map", width = "90%", height = "700"))
     ),
     
     tabItem(tabName = "meta",
