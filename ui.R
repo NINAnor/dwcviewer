@@ -15,11 +15,18 @@ header <- dashboardHeader(title = span(img(src = "ln.svg", height = 35), "DwCvie
 sidebar <- dashboardSidebar(
   sidebarMenu(
     menuItem("Upload", tabName = "loaddata", icon = icon('download'),
-             fileInput(inputId = "upload",label = "Choose a dataset to upload",accept = ".zip"),
-             actionButton(inputId = "run",label = "Upload zip file")),
+                fileInput(inputId = "upload",
+                           label = shiny::HTML("<p><span style='color: white'>Choose a dataset to upload</span></p>"),
+                           accept = ".zip"),
+                textInput(inputId = "ID", 
+                                      label = shiny::HTML("<p><span style='color: white'>Choose a dataset ID</span></p>", "")),
+                actionButton(inputId = "run",
+                                        label = "Load dataset")
+             ),
     
     menuItem("Statistics", tabName = "stats", icon = icon("chart-bar"),
-             menuSubItem("Summary statistics",icon = icon("folder-open"), tabName = "other"),
+             menuSubItem("Occurrence statistics",icon = icon("folder-open"), tabName = "occ_stats"),
+             menuSubItem("Event statistics",icon = icon("folder-open"), tabName = "event_stats"),
              menuSubItem("Observations through time",icon = icon("stopwatch"), tabName = "time")
              ),
     
@@ -33,7 +40,7 @@ sidebar <- dashboardSidebar(
     menuItem("Metadata", tabName = "meta", icon = icon("align-justify")),
     
 
-    selectInput("taxon","Select a taxonomic level:",
+    selectInput("taxon",label= shiny::HTML("<p><span style='color: white'>Select a taxonomic level:</span></p>"),
                          choices = c("Class"= "class",
                                      "Order" = "order",
                                      "Family" = "family",
@@ -62,8 +69,8 @@ body <- dashboardBody(
             )
     ),
     
-    tabItem(tabName = "other",
-            h2("Summary statistics"),
+    tabItem(tabName = "occ_stats",
+            h2("Summary statistics for occurrences"),
             fluidRow(
               box(plotlyOutput('sex')),
               box(plotlyOutput('lifestage')),
@@ -71,10 +78,26 @@ body <- dashboardBody(
               box(plotlyOutput('observation'))
             )
     ),
+    
+    tabItem(tabName = "event_stats",
+            h2("Summary statistics for events"),
+            fluidRow(
+              
+              box(plotlyOutput("geography_plot"),
+              selectInput("geography",label= shiny::HTML("Select a geographical level"),
+                          choices = c("Country"= "country",
+                                      "State / Province " = "stateProvince",
+                                      "Municipality" = "municipality",
+                                      "Locality" = "locality"))
+              )
+            )
+            
+    ),
+    
     tabItem(tabName = "event",
             h2("Raw event table"),
             fluidPage(
-              DTOutput('table_event'))
+              column(8, DTOutput('table_event')))
     ),
     
     tabItem(tabName = "occ",
@@ -91,15 +114,17 @@ body <- dashboardBody(
     ),
     
     tabItem(tabName = "meta",
-            h2("Metadata"),
+            h3("What would you like to know about this dataset?"),
             fluidPage(
-              h4("DOI"),
-              uiOutput("DOI1"), 
-              br(), 
-              h4("Citation"),
-              uiOutput("gbif_citation")
-            )
-    )
+              selectInput("meta", 
+                          label="Choose an information about the dataset: ",
+                          choices = c("Project", "Methods", "Geographical coverage", "Intellectual copyrights")),
+              textOutput("metadata")
+            ),
+            
+            h3("How to cite this dataset: "),
+            textOutput("gbif_citation")
+    ) 
   )
 )
 

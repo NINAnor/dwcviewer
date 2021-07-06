@@ -7,7 +7,8 @@ plot_interactive <- function(df, xcol, x_lab){
     geom_col(data = df[which.max(df[["n"]]),], fill = '#FFA500') +
     theme_classic() +
     theme(axis.text.x = element_text(angle = 45, vjust = 0.5, hjust=1)) +
-    xlab(x_lab)
+    xlab(x_lab) +
+    ylab("Number of occurrences")
   
 }
 

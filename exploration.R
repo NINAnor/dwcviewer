@@ -25,3 +25,42 @@ a_taxon <- a %>% filter(occ["genus"] == "Lagopus")
 
 a_taxon_years_f1 <- a_taxon %>% filter(a_taxon["years"] <= 2020)
 a_taxon_years_f1f2 <- a_taxon_years_f1 %>% filter(a_taxon_years_f1 >= 2020)
+
+
+
+meta["eml"]$additionalMetadata$metadata$gbif$citation[[1]]
+
+df <- data.frame(matrix(unlist(meta), nrow=length(meta), byrow=TRUE))
+d <- lapply(meta, as.data.frame)
+
+
+attr(meta$eml$additionalMetadata$metadata$gbif$citation,"identifier")
+
+meta$eml$additionalMetadata$metadata$gbif$citation[[1]]
+
+################################
+# Do a thematic metadata TAB
+##############################
+
+meta$eml$dataset$title[[1]]
+
+meta$eml$dataset$project$abstract[[1]][[1]]
+meta$eml$dataset$project$funding
+
+meta$eml$dataset$intellectualRights[[1]][[2]][[1]][[1]]
+
+meta$eml$dataset$methods$sampling$studyExtent$description$para[[1]]
+meta$eml$dataset$methods$sampling$samplingDescription$para[[1]]
+meta$eml$dataset$methods$qualityControl$description$para[[1]]
+meta$eml$dataset$methods$methodStep$description$para[[1]]
+
+meta$eml$dataset$coverage$geographicCoverage$geographicDescription[[1]]
+meta$eml$dataset$coverage$geographicCoverage$boundingCoordinates
+
+meta$eml$dataset$project$title[[1]]
+meta$eml$dataset$project$abstract$para[[1]]
+meta$eml$dataset$project$funding$para[[1]]
+
+## Add
+meta$eml$additionalMetadata$metadata$gbif$citation
+
