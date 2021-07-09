@@ -18,7 +18,7 @@ plot_interactive <- function(df, xcol, x_lab){
 
 df_time <- function(data, var){
   
-  df <- data.frame(date = as.Date(data$modified)) %>% 
+  df <- data.frame(date = as.Date(data$date)) %>% 
   mutate(value = 1) %>%
   complete(date = seq.Date(from=min(date), to=max(date), by="month", fill = list(value=0))) %>% 
   complete(date = seq.Date(from=min(date), to=max(date), by="day", fill = list(value=0))) %>% 

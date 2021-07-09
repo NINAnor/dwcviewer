@@ -1,6 +1,10 @@
 ## server.R ##
 server <- function(input, output){
   
+  ###########################
+  # LOAD AND UNZIP THE DATE #
+  ###########################
+  
   # Load the data given the ID of the dataset
   table_reactive = eventReactive(input$run, {
 
@@ -18,14 +22,28 @@ server <- function(input, output){
     }
       
     event <- read.csv("/home/rstudio/app/data/unzip/event.txt", sep="\t", encoding = "UTF-8") %>% select(-id)
-    occurrence <- read.csv("/home/rstudio/app/data/unzip/occurrence.txt", sep="\t", encoding = "UTF-8") %>% select(-id) 
-    meta <- read_xml("/home/rstudio/app/data/unzip/eml.xml") %>% as_list()
-    out <- list(event, occurrence, meta)
+    event$date = as.Date(event$eventDate)
+    event$years = format(event$date, format = "%Y")
     
+    evDate <- event %>% select(eventDate, eventID)
+    
+    # Map the data of events to the occurrence table
+    occurrence <- read.csv("/home/rstudio/app/data/unzip/occurrence.txt", sep="\t", encoding = "UTF-8") %>% 
+      select(-id) %>% 
+      full_join(., evDate, by="eventID") %>% 
+      drop_na(occurrenceID)
+    occurrence$eventDate = as.Date(occurrence$eventDate)
+    occurrence$years = format(occurrence$date, format = "%Y")
+    
+    meta <- read_xml("/home/rstudio/app/data/unzip/eml.xml") %>% as_list()
+    
+
     #########################
     ### HANDLING METADATA ###
     #########################
-    output$gbif_citation <- renderText(meta$eml$additionalMetadata$metadata$gbif$citation[[1]])  
+    #output$gbif_citation <- renderText(meta$eml$additionalMetadata$metadata$gbif$citation[[1]])  
+    
+    out <- list(event, occurrence, meta)
     return(out)
     
   })
@@ -43,48 +61,42 @@ server <- function(input, output){
                 choices = as.character(unlist(choices)),
                 selected = NULL)
   })
-  
+
   # Select years to display
   output$years <- renderUI({
     
-    y <- occ() %>% 
-      select("modified") %>% 
-      mutate(date = as.Date(.$modified)) %>% 
+    y <- event() %>% 
+      select("date") %>% 
+      mutate(date = as.Date(.$date)) %>% 
       mutate(years = as.numeric(format(date, format = "%Y")))
-
+    
     sliderInput("years", 
-                label = shiny::HTML("<p><span style='color: white'>Select years to be vizualised</span></p>"), 
+                label = "Select years to be vizualised", 
                 min = min(y$years, isolate(input$years)),
                 max = max(y$years, isolate(input$years)),
                 value = c(min(y$years, isolate(input$years)), 
-                          max(y$years, isolate(input$years))),
-                ticks = FALSE,
-                step = 1,
-                sep = "")
+                          max(y$years, isolate(input$years))), 
+                max(y$years, isolate(input$years)),
+    ticks = FALSE,
+    step = 1,
+    sep = "")
+    
   })
+
   
   #####################
   # Prepare the files #
   #####################
 
-  event <- reactive({as.data.frame(table_reactive()[1] )%>% 
-      mutate(date = as.Date(.$modified)) %>% 
-      mutate(years = format(date, format = "%Y"))}) 
+  event <- reactive({as.data.frame(table_reactive()[1])}) 
+  occ <- reactive({as.data.frame(table_reactive()[2])}) 
   
   event_subset <- eventReactive(input$years, {
-    
     df <- event()
     df_years_f1 <- df %>% filter(df["years"] >= input$years[1])
     df_years_f1f2 <- df_years_f1 %>% filter(df_years_f1["years"] <= input$years[2])
     return(df_years_f1f2)
-    
   })
-  
-  
-
-  occ <- reactive({as.data.frame(table_reactive()[2]) %>% 
-      mutate(date = as.Date(.$modified)) %>% 
-      mutate(years = format(date, format = "%Y"))}) 
   
   occ_subset <- eventReactive(
     {input$subT 
@@ -103,7 +115,7 @@ server <- function(input, output){
       df_taxon_years_f1f2 <- df_taxon_years_f1 %>% filter(df_taxon_years_f1["years"] <= input$years[2])
       return(df_taxon_years_f1f2)
       }
-    
+      print(df_taxon_years_f1f2 )
   })
   
   
@@ -174,7 +186,7 @@ server <- function(input, output){
   points <- reactive({
     
     for_map <- event_subset() %>% 
-      dplyr::select(lon = decimalLongitude, lat = decimalLatitude) %>% 
+      dplyr::select(lon = decimalLongitude, lat = decimalLatitude, eventID) %>% 
       drop_na() 
     return(for_map)
   
@@ -184,9 +196,11 @@ server <- function(input, output){
     
     leaflet(points()) %>%
       addTiles() %>%
-      addMarkers(lng= ~lon,
+      addCircleMarkers(radius=10,
+                       lng= ~lon,
                  lat= ~lat,
-                 clusterOptions = markerClusterOptions())
+                 clusterOptions = markerClusterOptions(),
+                 popup = ~eventID)
     
     })
   

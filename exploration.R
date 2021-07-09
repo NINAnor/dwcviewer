@@ -64,3 +64,12 @@ meta$eml$dataset$project$funding$para[[1]]
 ## Add
 meta$eml$additionalMetadata$metadata$gbif$citation
 
+
+
+evData <- event %>% select(eventDate, eventID)
+
+a <- full_join(occ, evData, by="eventID") %>% 
+  drop_na(occurrenceID) %>% 
+  mutate(date = as.Date(eventDate)) %>% 
+  mutate(years = format(date, format = "%Y"))
+

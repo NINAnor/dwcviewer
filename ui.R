@@ -35,7 +35,7 @@ sidebar <- dashboardSidebar(
              menuSubItem("Raw event table", tabName = "event", icon = icon("th"))
              ),
     
-    menuItem("Map", tabName = "map", icon = icon("map-pin")),
+    menuItem("Map of events", tabName = "map", icon = icon("map-pin")),
     
     menuItem("Metadata", tabName = "meta", icon = icon("align-justify")),
     
