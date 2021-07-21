@@ -120,9 +120,8 @@ body <- dashboardBody(
                           label="Choose an information about the dataset: ",
                           choices = c("Project", "Methods", "Geographical coverage", "Intellectual copyrights")),
               uiOutput("secondselection"),
-              textOutput("metadata")
+              textOutput("metadata"),
             ),
-            
             h3("How to cite this dataset: "),
             textOutput("gbif_citation")
     ) 

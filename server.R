@@ -32,7 +32,7 @@ server <- function(input, output){
       full_join(., evDate, by="eventID") %>% 
       drop_na(occurrenceID)
     occurrence$eventDate = as.Date(occurrence$eventDate)
-    occurrence$years = format(occurrence$date, format = "%Y")
+    occurrence$years = format(occurrence$eventDate, format = "%Y")
     
     meta <- read_xml("/home/rstudio/app/data/unzip/eml.xml") %>% as_list()
     
@@ -100,19 +100,20 @@ server <- function(input, output){
   occ_subset <- eventReactive(
     {input$subT 
     input$years}, {
-    
+    print(occ())
     if(input$subT == "All"){ 
       df <- occ()
       df_years_f1 <- df %>% filter(df["years"] >= input$years[1])
-      df_years_f1f2 <- df_years_f1 %>% filter(df_years_f1["years"] <= input$years[2])
+      df_subset <- df_years_f1 %>% filter(df_years_f1["years"] <= input$years[2])
       }
       
     else{ 
       df_taxon <- occ() %>% filter(occ()[input$taxon] == input$subT)
       df_taxon_years_f1 <- df_taxon %>% filter(df_taxon["years"] >= input$years[1])
-      df_taxon_years_f1f2 <- df_taxon_years_f1 %>% filter(df_taxon_years_f1["years"] <= input$years[2])
-      }
-
+      df_subset <- df_taxon_years_f1 %>% filter(df_taxon_years_f1["years"] <= input$years[2])
+    }
+    print(df_subset)
+    return(df_subset)
   })
   
   
@@ -130,7 +131,7 @@ server <- function(input, output){
   ###############################
   
   output$sex <- renderPlotly({
-    df <- occ() %>% group_by(sex) %>% summarise(n = n()) 
+    df <- occ_subset() %>% group_by(sex) %>% summarise(n = n()) 
     p <- plot_interactive(df, "sex", "Sex")
     ggplotly(p) })
   
