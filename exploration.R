@@ -73,3 +73,12 @@ a <- full_join(occ, evData, by="eventID") %>%
   mutate(date = as.Date(eventDate)) %>% 
   mutate(years = format(date, format = "%Y"))
 
+
+
+df <- data.frame(date = as.Date(event$eventDate)) %>% 
+  mutate(value = 1) %>%
+  complete(date = seq.Date(from=min(date), to=max(date), by="month", fill = list(value=0))) %>% 
+  complete(date = seq.Date(from=min(date), to=max(date), by="day", fill = list(value=0))) %>% 
+  mutate(years = as.numeric(format(date, format = "%Y"))) %>% 
+  mutate(days= weekdays(date)) %>% 
+  mutate(months = months(date))

@@ -24,7 +24,6 @@ server <- function(input, output){
     event <- read.csv("/home/rstudio/app/data/unzip/event.txt", sep="\t", encoding = "UTF-8") %>% select(-id)
     event$date = as.Date(event$eventDate)
     event$years = format(event$date, format = "%Y")
-    
     evDate <- event %>% select(eventDate, eventID)
     
     # Map the data of events to the occurrence table
@@ -41,7 +40,7 @@ server <- function(input, output){
     #########################
     ### HANDLING METADATA ###
     #########################
-    #output$gbif_citation <- renderText(meta$eml$additionalMetadata$metadata$gbif$citation[[1]])  
+    output$gbif_citation <- renderText(meta$eml$additionalMetadata$metadata$gbif$citation[[1]])  
     
     out <- list(event, occurrence, meta)
     return(out)
@@ -71,7 +70,8 @@ server <- function(input, output){
       mutate(years = as.numeric(format(date, format = "%Y")))
     
     sliderInput("years", 
-                label = "Select years to be vizualised", 
+                label = 
+                  shiny::HTML("<p><span style='color: white'>Select years to be vizualised:</span></p>"), 
                 min = min(y$years, isolate(input$years)),
                 max = max(y$years, isolate(input$years)),
                 value = c(min(y$years, isolate(input$years)), 
@@ -80,7 +80,6 @@ server <- function(input, output){
     ticks = FALSE,
     step = 1,
     sep = "")
-    
   })
 
   
@@ -106,16 +105,14 @@ server <- function(input, output){
       df <- occ()
       df_years_f1 <- df %>% filter(df["years"] >= input$years[1])
       df_years_f1f2 <- df_years_f1 %>% filter(df_years_f1["years"] <= input$years[2])
-      return(df_years_f1f2)
       }
       
     else{ 
       df_taxon <- occ() %>% filter(occ()[input$taxon] == input$subT)
       df_taxon_years_f1 <- df_taxon %>% filter(df_taxon["years"] >= input$years[1])
       df_taxon_years_f1f2 <- df_taxon_years_f1 %>% filter(df_taxon_years_f1["years"] <= input$years[2])
-      return(df_taxon_years_f1f2)
       }
-      print(df_taxon_years_f1f2 )
+
   })
   
   
@@ -133,7 +130,7 @@ server <- function(input, output){
   ###############################
   
   output$sex <- renderPlotly({
-    df <- occ_subset() %>% group_by(sex) %>% summarise(n = n()) 
+    df <- occ() %>% group_by(sex) %>% summarise(n = n()) 
     p <- plot_interactive(df, "sex", "Sex")
     ggplotly(p) })
   
@@ -168,13 +165,13 @@ server <- function(input, output){
   ################################
   
   output$months <- renderPlotly({
-    df <- df_time(occ_subset(), "months")
+    df <- df_time(event_subset(), "months")
     p <- plot_interactive(df, "months", "Months")
     ggplotly(p) 
   })
   
   output$days <- renderPlotly({
-    df <- df_time(occ_subset(), "days")
+    df <- df_time(event_subset(), "days")
     p <- plot_interactive(df, "days", "Days of the week")
     ggplotly(p) 
   })
@@ -207,39 +204,59 @@ server <- function(input, output){
   ####################
   ### METADATA TAB ###
   ####################
-  output$metadata <- eventReactive(input$meta, {
+  
+  choices <- eventReactive(input$firstselection, {
+    
+    if(input$firstselection == "Project"){
+        choices = c("Title", "Abstract", "Funding")
+      }
+    
+    else if(input$firstselection == "Methods"){
+        choices = c("Study extent","Sampling description", "Control quality", "Method step")
+    }
+    
+    else if(input$firstselection == "Geographical coverage"){
+        choices = c("Study area description", "Bounding coordinates")
+    }
+  })
+  
+  output$secondselection <- renderUI({
+        selectInput("secondselection", " ", choices = choices())
+      })
+ 
+  output$metadata <- eventReactive(input$secondselection, {
     
     meta <- read_xml("/home/rstudio/app/data/unzip/eml.xml") %>% as_list()
     
-    if(input$meta == "Project"){
-      
-      #meta()$eml$dataset$project$title[[1]]
-      t <- meta$eml$dataset$project$abstract[[1]][[1]]
-      #meta$eml$dataset$project$funding[[1]]
+    if(input$secondselection == "Title"){
+      meta$eml$dataset$project$title[[1]]
     }
-    
-    if(input$meta == "Methods"){
-      t <- meta$eml$dataset$methods$sampling$studyExtent$description$para[[1]]
-      #meta()$eml$dataset$methods$sampling$samplingDescription$para[[1]]
-      #meta()$eml$dataset$methods$qualityControl$description$para[[1]]
-      #meta()$eml$dataset$methods$methodStep$description$para[[1]]
+    else if(input$secondselection == "Abstract"){
+      meta$eml$dataset$project$abstract[[1]][[1]]
     }
-    
-    if(input$meta == "Geographical coverage"){
-      
-      t <- meta()$eml$dataset$coverage$geographicCoverage$geographicDescription[[1]]
-      #meta()$eml$dataset$coverage$geographicCoverage$boundingCoordinates
+    else if(input$secondselection == "Funding"){
+      meta$eml$dataset$project$funding[[1]]
     }
-
-    if(input$meta == "Intellectual copyrights"){
-        t <- meta$eml$dataset$intellectualRights[[1]][[2]][[1]][[1]]
+    else if(input$secondselection == "Study extent"){
+      meta$eml$dataset$methods$sampling$studyExtent$description$para[[1]]
     }
-    
-    return(t)
-    
-    })
-  
-  
-      
-    
+    else if(input$secondselection == "Sampling description"){
+      meta$eml$dataset$methods$sampling$samplingDescription$para[[1]]
+    }
+    else if(input$secondselection == "Control quality"){
+      meta$eml$dataset$methods$qualityControl$description$para[[1]]
+    }
+    else if(input$secondselection == "Method step"){
+      meta$eml$dataset$methods$methodStep$description$para[[1]]
+    }
+    else if(input$secondselection == "Study area description"){
+      meta$eml$dataset$coverage$geographicCoverage$geographicDescription[[1]]
+    }
+    else if(input$secondselection == "Bounding coordinates"){
+      meta$eml$dataset$coverage$geographicCoverage$boundingCoordinates[[1]]
+    }
+    else if(input$firstselection == "Intellectual copyrights"){
+      meta$eml$dataset$intellectualRights[[1]][[2]][[1]][[1]]
+    }
+  })
 }

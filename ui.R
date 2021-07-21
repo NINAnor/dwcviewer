@@ -27,7 +27,7 @@ sidebar <- dashboardSidebar(
     menuItem("Statistics", tabName = "stats", icon = icon("chart-bar"),
              menuSubItem("Occurrence statistics",icon = icon("folder-open"), tabName = "occ_stats"),
              menuSubItem("Event statistics",icon = icon("folder-open"), tabName = "event_stats"),
-             menuSubItem("Observations through time",icon = icon("stopwatch"), tabName = "time")
+             menuSubItem("Number of events through time",icon = icon("stopwatch"), tabName = "time")
              ),
     
     menuItem("Tables", tabName = "tables", icon = icon("th"),
@@ -116,9 +116,10 @@ body <- dashboardBody(
     tabItem(tabName = "meta",
             h3("What would you like to know about this dataset?"),
             fluidPage(
-              selectInput("meta", 
+              selectInput("firstselection", 
                           label="Choose an information about the dataset: ",
                           choices = c("Project", "Methods", "Geographical coverage", "Intellectual copyrights")),
+              uiOutput("secondselection"),
               textOutput("metadata")
             ),
             
