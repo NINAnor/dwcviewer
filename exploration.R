@@ -16,7 +16,7 @@ ggplot(data=df, aes_string(x = input, y = "n")) +
 
 choices <- unique(occ$genus)
 append(choices, "All", 0)
-
+?scale_fill_manual
 a <- occ %>% 
   mutate(date = as.Date(.$modified)) %>% 
   mutate(years = format(date, format = "%Y"))
@@ -108,4 +108,17 @@ ggplot(na_cols, aes(x = names)) +
   ylab(" Proportion of missing values for the event table") + 
   theme_classic()
   
-
+######
+library(viridis)
+event %>% 
+  select(samplingProtocol, sampleSizeValue, sampleSizeUnit) %>% 
+  drop_na() %>% 
+  ggplot(aes(x = sampleSizeValue, fill=samplingProtocol)) +
+  geom_density() +
+  xlab("Sample size value") +
+  ylab("Propotion") +
+  theme_classic() + 
+  facet_grid(.~samplingProtocol) +
+  scale_fill_viridis(option="D", discrete=TRUE) + 
+  theme(legend.position = "none")
+  

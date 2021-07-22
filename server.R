@@ -23,7 +23,7 @@ server <- function(input, output){
       
     event <- read.csv("/home/rstudio/app/data/unzip/event.txt", sep="\t", encoding = "UTF-8") %>% select(-id)
     event$date = as.Date(event$eventDate)
-    event$years = format(event$date, format = "%Y")
+    event$years = as.numeric(format(event$date, format = "%Y"))
     evDate <- event %>% select(eventDate, eventID)
     
     # Map the data of events to the occurrence table
@@ -33,6 +33,10 @@ server <- function(input, output){
       drop_na(occurrenceID)
     occurrence$eventDate = as.Date(occurrence$eventDate)
     occurrence$years = format(occurrence$eventDate, format = "%Y")
+    
+    # Get the citation of this dataset
+    meta <- read_xml("/home/rstudio/app/data/unzip/eml.xml") %>% as_list()
+    output$gbif_citation <- renderText(meta$eml$additionalMetadata$metadata$gbif$citation[[1]])  
     
     out <- list(event, occurrence)
     return(out)
@@ -56,10 +60,7 @@ server <- function(input, output){
   # Select years to display
   output$years <- renderUI({
     
-    y <- event() %>% 
-      select("date") %>% 
-      mutate(date = as.Date(.$date)) %>% 
-      mutate(years = as.numeric(format(date, format = "%Y")))
+    y <- event() 
     
     sliderInput("years", 
                 label = 
@@ -75,9 +76,9 @@ server <- function(input, output){
   })
 
   
-  #####################
-  # Prepare the files #
-  #####################
+  ######################
+  # Subset the dataset #
+  ######################
 
   event <- reactive({as.data.frame(table_reactive()[1])}) 
   occ <- reactive({as.data.frame(table_reactive()[2])}) 
@@ -106,9 +107,6 @@ server <- function(input, output){
     }
     return(df_subset)
   })
-  
-  
-  meta <- reactive({list(table_reactive()[3])})
   
   ######################
   ### SUBMENU TABLES ###
@@ -174,9 +172,30 @@ server <- function(input, output){
   
   # FACET the sampling protocol
   output$geography_plot <- renderPlotly({
-    df <- event() %>% group_by(event()[input$geography]) %>% summarise(n = n()) 
+    df <- event_subset() %>% group_by(event()[input$geography]) %>% summarise(n = n()) 
     p <- plot_interactive(df, input$geography, "")
     ggplotly(p) })
+  
+  output$uncertainty <- renderPlotly({
+    df <- event_subset() %>% group_by(coordinateUncertaintyInMeters) %>% summarise(n = n()) 
+    p <- plot_interactive(df, "coordinateUncertaintyInMeters", "Coordinate uncertainty (meters)")
+    ggplotly(p) })
+  
+  output$sampling <- renderPlotly({
+    
+  p <- event_subset() %>% 
+    select(samplingProtocol, sampleSizeValue, sampleSizeUnit) %>% 
+    drop_na() %>% 
+    ggplot(aes(x = sampleSizeValue, fill=samplingProtocol)) +
+    geom_density() +
+    xlab("Sample size value") +
+    ylab("Propotion") +
+    theme_classic() + 
+    facet_grid(.~samplingProtocol) +
+    scale_fill_viridis(option="D", discrete=TRUE) + 
+    theme(legend.position = "none")
+  ggplotly(p)
+  })
   
   
   ################################
@@ -223,7 +242,7 @@ server <- function(input, output){
   points <- reactive({
     
     for_map <- event_subset() %>% 
-      dplyr::select(lon = decimalLongitude, lat = decimalLatitude, eventID) %>% 
+      dplyr::select(lon = decimalLongitude, lat = decimalLatitude, eventID, coordinateUncertaintyInMeters) %>% 
       drop_na() 
     return(for_map)
   
@@ -237,18 +256,14 @@ server <- function(input, output){
                        lng= ~lon,
                  lat= ~lat,
                  clusterOptions = markerClusterOptions(),
-                 popup = ~eventID)
+                 popup = paste("event ID: ", points()$eventID, "<br>",
+                               "Coord uncertainty (meters): ", points()$coordinateUncertaintyInMeters))
     
     })
   
   ####################
   ### METADATA TAB ###
   ####################
-  eventReactive(input$run, {
-    meta <- read_xml("/home/rstudio/app/data/unzip/eml.xml") %>% as_list()
-    output$gbif_citation <- renderText(meta$eml$additionalMetadata$metadata$gbif$citation[[1]])  
-  })
-  
   choices <- eventReactive(input$firstselection, {
     
     if(input$firstselection == "Project"){

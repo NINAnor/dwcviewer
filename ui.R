@@ -1,4 +1,6 @@
 ## ui.R ##
+
+# HEADER -----------------------------------------------------------------------------------------
 header <- dashboardHeader(title = span(img(src = "ln.svg", height = 35), "DwCviewer"),
                           tags$li(
                             a(
@@ -12,6 +14,8 @@ header <- dashboardHeader(title = span(img(src = "ln.svg", height = 35), "DwCvie
                           )
 )
 
+
+# SIDEBAR -----------------------------------------------------------------------------------------
 sidebar <- dashboardSidebar(
   sidebarMenu(
     menuItem("Upload", tabName = "loaddata", icon = icon('download'),
@@ -32,8 +36,8 @@ sidebar <- dashboardSidebar(
              ),
     
     menuItem("Tables", tabName = "tables", icon = icon("th"),
-             menuSubItem("Raw occurrence table", tabName = "occ", icon = icon("th")),
-             menuSubItem("Raw event table", tabName = "event", icon = icon("th"))
+             menuSubItem("Occurrence table", tabName = "occ", icon = icon("th")),
+             menuSubItem("Event table", tabName = "event", icon = icon("th"))
              ),
     
     menuItem("Map of events", tabName = "map", icon = icon("map-pin")),
@@ -51,6 +55,7 @@ sidebar <- dashboardSidebar(
   )
 )
 
+# BODY ------------------------------------------------------------------------------------------------
 body <- dashboardBody(
   
   customTheme,
@@ -61,7 +66,6 @@ body <- dashboardBody(
     ),
     
     tabItem(tabName = "time",
-            h2("Observations through time"),
             fluidRow(
               box(plotlyOutput('months'), width = 10),
               box(plotlyOutput('days'), width = 10)
@@ -69,7 +73,6 @@ body <- dashboardBody(
     ),
     
     tabItem(tabName = "occ_stats",
-            h2("Summary statistics for occurrences"),
             fluidRow(
               box(plotlyOutput('sex')),
               box(plotlyOutput('lifestage')),
@@ -79,7 +82,6 @@ body <- dashboardBody(
     ),
     
     tabItem(tabName = "event_stats",
-            h2("Summary statistics for events"),
             fluidRow(
               box(plotlyOutput("geography_plot"),
               selectInput("geography",label= shiny::HTML("Select a geographical level"),
@@ -87,13 +89,15 @@ body <- dashboardBody(
                                       "State / Province " = "stateProvince",
                                       "Municipality" = "municipality",
                                       "Locality" = "locality"))
-              )
+              ),
+              box(plotlyOutput("uncertainty")),
+              box(plotlyOutput("sampling"), width = 12)
             )
             
     ),
     
     tabItem(tabName = "missing",
-            h2("Missing data summary"),
+            h2("Missing data in the dataset:"),
             fluidRow(
               box(plotlyOutput('missingEvent'), width = 10),
               box(plotlyOutput('missingOcc'), width = 10)
@@ -113,7 +117,6 @@ body <- dashboardBody(
     ),
     
     tabItem(tabName = "map",
-            h2("Geographical distribution of observations"),
             fluidPage(
               uiOutput("slider"),
               leafletOutput("map", width = "90%", height = "700"))
