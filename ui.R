@@ -23,7 +23,7 @@ sidebar <- dashboardSidebar(
                            label = shiny::HTML("<p><span style='color: white'>Choose a dataset to upload</span></p>"),
                            accept = ".zip"),
                 textInput(inputId = "ID", 
-                                      label = shiny::HTML("<p><span style='color: white'>Choose a dataset ID</span></p>", "")),
+                                      label = shiny::HTML("<p><span style='color: white'>Or choose a dataset ID</span></p>", "")),
                 actionButton(inputId = "run",
                                         label = "Load dataset")
              ),
@@ -52,7 +52,9 @@ sidebar <- dashboardSidebar(
                                      "Genus" = "genus")),
     uiOutput("subtaxon"),
     uiOutput("years")
-  )
+  ),
+  hr(),
+  "App made with", emo::ji("love"), "by the Living Norway team"
 )
 
 # BODY ------------------------------------------------------------------------------------------------

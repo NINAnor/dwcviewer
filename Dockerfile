@@ -16,6 +16,8 @@ RUN install2.r --error \
     plotly \
     dashboardthemes
     
+RUN R -e "devtools::install_github("hadley/emo")"
+    
 # Create a dir to map downloads to the app
 RUN mkdir -p /home/benjamin.cretois/Downloads/
 

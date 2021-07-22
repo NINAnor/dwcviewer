@@ -10,6 +10,7 @@ library(rintrojs)
 library(shinyBS)
 library(plotly)
 library(dashboardthemes)
+library(emo)
 
 source("/home/rstudio/app/global.R")
 source("/home/rstudio/app/custom_theme.R")
