@@ -1,4 +1,6 @@
-# FLUID DESIGN FUNCTION ---------------------------------------------------
+####################
+# PLOT INTERACTIVE #
+####################
 
 plot_interactive <- function(df, xcol, x_lab){
   
@@ -9,7 +11,27 @@ plot_interactive <- function(df, xcol, x_lab){
     theme(axis.text.x = element_text(angle = 45, vjust = 0.5, hjust=1)) +
     xlab(x_lab) +
     ylab("Number of occurrences")
+}
+
+#####################
+# PLOT MISSING DATA #
+#####################
+
+plot_missing_data <- function(df, y_lab){
   
+  na_cols <- data.frame(n_na = sapply(df, function(x) sum(is.na(x)))) %>% 
+    mutate(names = rownames(.)) %>% 
+    mutate(prop = n_na / nrow(df)) %>% 
+    mutate(max = 1)
+  
+  p <- ggplot(na_cols, aes(x = names)) +
+    geom_bar(stat = "identity", aes(y=max), fill="#FBEAEB") +
+    geom_bar(stat = "identity", aes(y=prop), fill="#2F3C7E") +
+    coord_flip() +
+    xlab(" ") + 
+    ylab(y_lab) + 
+    theme_classic()
+  return(p)
 }
 
 ####################

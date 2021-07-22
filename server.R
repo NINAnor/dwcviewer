@@ -34,15 +34,7 @@ server <- function(input, output){
     occurrence$eventDate = as.Date(occurrence$eventDate)
     occurrence$years = format(occurrence$eventDate, format = "%Y")
     
-    meta <- read_xml("/home/rstudio/app/data/unzip/eml.xml") %>% as_list()
-    
-
-    #########################
-    ### HANDLING METADATA ###
-    #########################
-    output$gbif_citation <- renderText(meta$eml$additionalMetadata$metadata$gbif$citation[[1]])  
-    
-    out <- list(event, occurrence, meta)
+    out <- list(event, occurrence)
     return(out)
     
   })
@@ -100,7 +92,7 @@ server <- function(input, output){
   occ_subset <- eventReactive(
     {input$subT 
     input$years}, {
-    print(occ())
+
     if(input$subT == "All"){ 
       df <- occ()
       df_years_f1 <- df %>% filter(df["years"] >= input$years[1])
@@ -112,7 +104,6 @@ server <- function(input, output){
       df_taxon_years_f1 <- df_taxon %>% filter(df_taxon["years"] >= input$years[1])
       df_subset <- df_taxon_years_f1 %>% filter(df_taxon_years_f1["years"] <= input$years[2])
     }
-    print(df_subset)
     return(df_subset)
   })
   
@@ -123,8 +114,35 @@ server <- function(input, output){
   ### SUBMENU TABLES ###
   ######################
   
-  output$table_event = renderDataTable(event_subset())
-  output$table_occ = renderDataTable(occ_subset())
+  # Event table ---------------------------------
+  output$eventCheckbox <- renderUI({
+    checkboxGroupInput(inputId = "select_var_event", 
+                       label = "Select variables:", 
+                       choices = names(event()))
+  })
+  
+  # Select columns to print
+  df_sel_event <- eventReactive(input$select_var_event, {
+    df_sel <- event_subset() %>% select(input$select_var_event)
+    return(df_sel)
+  })
+  
+  output$table_event = renderDataTable(df_sel_event())
+  
+  # Occurrence table -----------------------------
+  output$occCheckbox <- renderUI({
+    checkboxGroupInput(inputId = "select_var_occ", 
+                       label = "Select variables:", 
+                       choices = names(occ()))
+  })
+  
+  # Select columns to print
+  df_sel_occ <- eventReactive(input$select_var_occ, {
+    df_sel <- occ_subset() %>% select(input$select_var_occ)
+    return(df_sel)
+  })
+  
+  output$table_occ = renderDataTable(df_sel_occ())
   
   ###############################
   ### SUBMENU OCCURENCE STATS ###
@@ -177,6 +195,27 @@ server <- function(input, output){
     ggplotly(p) 
   })
   
+  
+  ############################
+  ### SUBMENU MISSING DATA ### 
+  ############################
+  
+  output$missingEvent <- renderPlotly({
+    
+  col_events <- event_subset() %>% select(ownerInstitutionCode, dynamicProperties, samplingProtocol, 
+                                 sampleSizeValue, sampleSizeUnit, eventDate, eventRemarks,
+                                 country, coordinateUncertaintyInMeters, decimalLatitude)
+  p <- plot_missing_data(col_events, "Proportion of missing values for the event table")
+  ggplotly(p)
+  })
+  
+  output$missingOcc <- renderPlotly({
+    
+    col_occ <- occ_subset() %>% select(basisOfRecord, individualCount, sex, lifeStage, 
+                                   kingdom, phylum, class, order, family, genus)
+    p <- plot_missing_data(col_occ, "Proportion of missing values for the occurrence table")
+    ggplotly(p)
+  })
   ###############
   ### MAP TAB ###
   ###############
@@ -205,6 +244,10 @@ server <- function(input, output){
   ####################
   ### METADATA TAB ###
   ####################
+  eventReactive(input$run, {
+    meta <- read_xml("/home/rstudio/app/data/unzip/eml.xml") %>% as_list()
+    output$gbif_citation <- renderText(meta$eml$additionalMetadata$metadata$gbif$citation[[1]])  
+  })
   
   choices <- eventReactive(input$firstselection, {
     

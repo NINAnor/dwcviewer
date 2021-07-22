@@ -82,3 +82,30 @@ df <- data.frame(date = as.Date(event$eventDate)) %>%
   mutate(years = as.numeric(format(date, format = "%Y"))) %>% 
   mutate(days= weekdays(date)) %>% 
   mutate(months = months(date))
+
+
+
+##############################
+# proportion of missing data #
+##############################
+
+col_events <- occ %>% select(basisOfRecord, individualCount, sex, lifeStage, kingdom, phylum, classs, order, family, genus)
+
+
+na_cols <- data.frame(n_na = sapply(col_events, function(x) sum(is.na(x)))) %>% 
+  mutate(names = rownames(.)) %>% 
+  mutate(prop = n_na / nrow(col_events)) %>% 
+  mutate(max = 1)
+
+ggplot(na_cols, aes())
+
+
+ggplot(na_cols, aes(x = names)) +
+  geom_bar(stat = "identity", aes(y=max), fill="#FBEAEB") +
+  geom_bar(stat = "identity", aes(y=prop), fill="#2F3C7E") +
+  coord_flip() +
+  xlab(" ") + 
+  ylab(" Proportion of missing values for the event table") + 
+  theme_classic()
+  
+

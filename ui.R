@@ -27,7 +27,8 @@ sidebar <- dashboardSidebar(
     menuItem("Statistics", tabName = "stats", icon = icon("chart-bar"),
              menuSubItem("Occurrence statistics",icon = icon("folder-open"), tabName = "occ_stats"),
              menuSubItem("Event statistics",icon = icon("folder-open"), tabName = "event_stats"),
-             menuSubItem("Number of events through time",icon = icon("stopwatch"), tabName = "time")
+             menuSubItem("Number of events through time",icon = icon("stopwatch"), tabName = "time"),
+             menuSubItem("Exploring missing data", icon = icon("question-circle"), tabName = "missing")
              ),
     
     menuItem("Tables", tabName = "tables", icon = icon("th"),
@@ -47,8 +48,6 @@ sidebar <- dashboardSidebar(
                                      "Genus" = "genus")),
     uiOutput("subtaxon"),
     uiOutput("years")
-             
-    
   )
 )
 
@@ -82,7 +81,6 @@ body <- dashboardBody(
     tabItem(tabName = "event_stats",
             h2("Summary statistics for events"),
             fluidRow(
-              
               box(plotlyOutput("geography_plot"),
               selectInput("geography",label= shiny::HTML("Select a geographical level"),
                           choices = c("Country"= "country",
@@ -94,16 +92,24 @@ body <- dashboardBody(
             
     ),
     
+    tabItem(tabName = "missing",
+            h2("Missing data summary"),
+            fluidRow(
+              box(plotlyOutput('missingEvent'), width = 10),
+              box(plotlyOutput('missingOcc'), width = 10)
+                )
+            ),
+    
     tabItem(tabName = "event",
-            h2("Raw event table"),
-            fluidPage(
-              column(8, DTOutput('table_event')))
+            fluidRow(
+              box(uiOutput("eventCheckbox"), width = 3),
+              box(DTOutput('table_event'), width = 9))
     ),
     
     tabItem(tabName = "occ",
-            h2("Raw occurrence table"),
-            fluidPage(
-              DTOutput('table_occ'))
+            fluidRow(
+              box(uiOutput("occCheckbox"), width = 3),
+              box(DTOutput('table_occ'), width = 9))
     ),
     
     tabItem(tabName = "map",
@@ -124,8 +130,8 @@ body <- dashboardBody(
             ),
             h3("How to cite this dataset: "),
             textOutput("gbif_citation")
-    ) 
-  )
+        ) 
+    )
 )
 
 # Put them together into a dashboardPage
