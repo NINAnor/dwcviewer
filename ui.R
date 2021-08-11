@@ -54,7 +54,7 @@ sidebar <- dashboardSidebar(
     uiOutput("years")
   ),
   hr(),
-  "App made with", emo::ji("love"), "by the Living Norway team"
+  "App made with", emo::ji("heart"), "by the Living Norway team."
 )
 
 # BODY ------------------------------------------------------------------------------------------------
@@ -133,6 +133,9 @@ body <- dashboardBody(
               uiOutput("secondselection"),
               textOutput("metadata"),
             ),
+            br(),
+            br(),
+            hr(),
             h3("How to cite this dataset: "),
             textOutput("gbif_citation")
         ) 
