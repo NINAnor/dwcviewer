@@ -1,0 +1,12 @@
+### Dependancies used in the app ###
+library(shiny)
+library(tidyverse)
+library(xml2)
+library(leaflet)
+library(DT)
+library(shinydashboard)
+library(rintrojs)
+library(shinyBS)
+library(plotly)
+library(dashboardthemes)
+library(emo)

@@ -7,27 +7,29 @@ server <- function(input, output){
   
   # Load the data given the ID of the dataset
   table_reactive = eventReactive(input$run, {
+    
+    BASE=file.path(getwd(), "app/data/")
 
     if(input$ID != ""){
       dataset = RJSONIO::fromJSON(paste0("http://api.gbif.org/v1/dataset/",
                                          input$ID,
                                          "/endpoint"))
       endpoint_url <- dataset[[1]]$url 
-      download.file(endpoint_url, destfile="/home/rstudio/app/data/temp.zip", mode="wb")
-      unzip ("/home/rstudio/app/data/temp.zip", exdir = "/home/rstudio/app/data/unzip")
+      download.file(endpoint_url, destfile=file.path(BASE, "temp.zip"), mode="wb")
+      unzip (file.path(BASE, "temp.zip"), exdir = file.path(BASE))
     }
     
     else{
-      unzip (input$upload$datapath, exdir = "/home/rstudio/app/data/unzip")
+      unzip (input$upload$datapath, exdir = file.path(BASE))
     }
       
-    event <- read.csv("/home/rstudio/app/data/unzip/event.txt", sep="\t", encoding = "UTF-8") %>% select(-id)
+    event <- read.csv(file.path(BASE, "event.txt"), sep="\t", encoding = "UTF-8") %>% select(-id)
     event$date = as.Date(event$eventDate)
     event$years = as.numeric(format(event$date, format = "%Y"))
     evDate <- event %>% select(eventDate, eventID)
     
     # Map the data of events to the occurrence table
-    occurrence <- read.csv("/home/rstudio/app/data/unzip/occurrence.txt", sep="\t", encoding = "UTF-8") %>% 
+    occurrence <- read.csv(file.path(BASE, "occurrence.txt"), sep="\t", encoding = "UTF-8") %>% 
       select(-id) %>% 
       full_join(., evDate, by="eventID") %>% 
       drop_na(occurrenceID)
@@ -35,7 +37,7 @@ server <- function(input, output){
     occurrence$years = format(occurrence$eventDate, format = "%Y")
     
     # Get the citation of this dataset
-    meta <- read_xml("/home/rstudio/app/data/unzip/eml.xml") %>% as_list()
+    meta <- read_xml(file.path(BASE, "eml.xml")) %>% as_list()
     output$gbif_citation <- renderText(meta$eml$additionalMetadata$metadata$gbif$citation[[1]])  
     
     out <- list(event, occurrence)
