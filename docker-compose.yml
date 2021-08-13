@@ -1,11 +1,11 @@
 version: '3.2'
+
 services:
   dwcviewer:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    restart: always
-    image: dwcviewer:latest
+    restart: none
+    image: registry.gitlab.com/bencretois/dwcaviewer/master:5ba1f6949cb30973ea06cc316d5207a739ed353c
     ports:
-      - '80:3838'
-    user: 'root'
+      - '8999:8999'
+
+
+
