@@ -17,7 +17,7 @@ You can use this application in two different ways:
 
 ### Author
 
-![logo_nina](man/figures/logo_nina.png) ![logo_ln](man/figures/ln.png)
+<img src="man/figures/logo_nina.png" alt="drawing" width="200"/> <img src="man/figures/ln.png" alt="drawing" width="200"/>
 
 DwCaViewer was created at the [Norwegian Institute for Nature Research](https://www.nina.no/english/home) by [Benjamin Cretois](https://benjamincretois.netlify.app/) and was funded by [Living Norway](https://livingnorway.no/), a project aiming at promoting the management of ecological data from Norwegian research institutions in agreement with [FAIR](https://www.nature.com/articles/sdata201618) data principles.
 
