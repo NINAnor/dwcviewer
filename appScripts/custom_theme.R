@@ -1,5 +1,5 @@
 ### creating custom theme object
-customTheme <- shinyDashboardThemeDIY(
+customTheme <- dashboardthemes::shinyDashboardThemeDIY(
   
   ### general
   appFontFamily = "Arial"
@@ -24,7 +24,7 @@ customTheme <- shinyDashboardThemeDIY(
   ,headerBoxShadowSize = "2px 2px 2px"
   
   ### sidebar
-  ,sidebarBackColor = cssGradientThreeColors(
+  ,sidebarBackColor = dashboardthemes::cssGradientThreeColors(
     direction = "down"
     ,colorStart = "#1e3d59"
     ,colorMiddle = "#1e3d59"
@@ -54,7 +54,7 @@ customTheme <- shinyDashboardThemeDIY(
   ,sidebarTabBorderColor = "rgb(35,106,135)"
   ,sidebarTabBorderWidth = 1
   
-  ,sidebarTabBackColorSelected = cssGradientThreeColors(
+  ,sidebarTabBackColorSelected = dashboardthemes::cssGradientThreeColors(
     direction = "right"
     ,colorStart = "#ffc13b"
     ,colorMiddle = "#ffc13b"
@@ -66,7 +66,7 @@ customTheme <- shinyDashboardThemeDIY(
   ,sidebarTabTextColorSelected = "rgb(0,0,0)"
   ,sidebarTabRadiusSelected = "0px 20px 20px 0px"
   
-  ,sidebarTabBackColorHover = cssGradientThreeColors(
+  ,sidebarTabBackColorHover = dashboardthemes::cssGradientThreeColors(
     direction = "right"
     ,colorStart = "#ffc13b"
     ,colorMiddle = "#ffc13b"

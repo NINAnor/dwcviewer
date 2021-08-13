@@ -20,5 +20,7 @@ RUN R -e "devtools::install_github('hadley/emo')"
     
 COPY . ./
 
+CMD Rscript ./app.R
+
 
 

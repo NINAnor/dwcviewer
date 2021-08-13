@@ -1,0 +1,11 @@
+version: '3.2'
+services:
+  dwcviewer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always
+    image: dwcviewer:latest
+    ports:
+      - '80:3838'
+    user: 'root'

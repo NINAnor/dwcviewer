@@ -1,7 +1,7 @@
 ## ui.R ##
 
 # HEADER -----------------------------------------------------------------------------------------
-header <- dashboardHeader(title = span(img(src = "ln.svg", height = 35), "DwCviewer"),
+header <- shinydashboard::dashboardHeader(title = span(img(src = "ln.svg", height = 35), "DwCviewer"),
                           tags$li(
                             a(
                               strong("ABOUT"),
@@ -16,7 +16,7 @@ header <- dashboardHeader(title = span(img(src = "ln.svg", height = 35), "DwCvie
 
 
 # SIDEBAR -----------------------------------------------------------------------------------------
-sidebar <- dashboardSidebar(
+sidebar <- shinydashboard::dashboardSidebar(
   sidebarMenu(
     menuItem("Upload", tabName = "loaddata", icon = icon('download'),
                 fileInput(inputId = "upload",
@@ -58,7 +58,7 @@ sidebar <- dashboardSidebar(
 )
 
 # BODY ------------------------------------------------------------------------------------------------
-body <- dashboardBody(
+body <- shinydashboard::dashboardBody(
   
   customTheme,
   
@@ -143,7 +143,7 @@ body <- dashboardBody(
 )
 
 # Put them together into a dashboardPage
-ui = dashboardPage(
+ui = shinydashboard::dashboardPage(
   title = "DwCview",
   header,
   sidebar,
