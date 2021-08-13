@@ -2,10 +2,12 @@ version: '3.2'
 
 services:
   dwcviewer:
-    restart: none
-    image: registry.gitlab.com/bencretois/dwcaviewer/master:5ba1f6949cb30973ea06cc316d5207a739ed353c
+    restart: always
+    image: dwcviewer:latest
     ports:
       - '8999:8999'
+    volumes:
+      - $PWD:/home/rstudio/app/
 
 
 
