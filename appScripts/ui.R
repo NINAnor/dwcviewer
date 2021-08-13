@@ -1,7 +1,7 @@
 ## ui.R ##
 
 # HEADER -----------------------------------------------------------------------------------------
-header <- shinydashboard::dashboardHeader(title = span(img(src = "ln.svg", height = 35), "DwCviewer"),
+header <- shinydashboard::dashboardHeader(title = "DwCviewer"), # span(img(src = "ln.svg", height = 35),
                           tags$li(
                             a(
                               strong("ABOUT"),
