@@ -18,9 +18,9 @@ RUN install2.r --error \
     
 RUN R -e "devtools::install_github('hadley/emo')"
     
-COPY . ./
+COPY . ./home/rstudio/app/
 
-CMD Rscript ./app.R
+CMD Rscript ./home/rstudio/app/app.R
 
 
 

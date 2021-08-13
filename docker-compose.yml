@@ -3,11 +3,9 @@ version: '3.2'
 services:
   dwcviewer:
     restart: always
-    image: dwcviewer:latest
+    image: registry.gitlab.com/nina-data/dwcaviewer/master:latest
     ports:
       - '8999:8999'
-    volumes:
-      - $PWD:/home/rstudio/app/
 
 
 
