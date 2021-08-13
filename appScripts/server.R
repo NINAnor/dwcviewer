@@ -287,7 +287,8 @@ server <- function(input, output){
  
   output$metadata <- eventReactive(input$secondselection, {
     
-    meta <- read_xml("/home/rstudio/app/data/unzip/eml.xml") %>% as_list()
+    BASE=file.path(getwd(), "app/data/")
+    meta <- read_xml(file.path(BASE, "eml.xml")) %>% as_list()
     
     if(input$secondselection == "Title"){
       meta$eml$dataset$project$title[[1]]

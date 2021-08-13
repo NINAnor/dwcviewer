@@ -3,7 +3,7 @@ version: '3.2'
 services:
   dwcviewer:
     restart: always
-    image: registry.gitlab.com/nina-data/dwcaviewer/master:d8d7ee6f8af11b4c1422829e8a1e98316024d544
+    image: dwcviewer:latest
     ports:
       - '8999:8999'
     volumes:
