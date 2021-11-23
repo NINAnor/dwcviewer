@@ -14,7 +14,7 @@ occurrence <- read.csv(file.path(BASE, "/data/occurrence.txt"), sep="\t", encodi
 occurrence_insects <- read.csv(file.path(BASE, "other_data/occurrence_insects.txt"), sep="\t", encoding = "UTF-8")
 
 # beetles data
-occurrence_beetles <- read.csv(file.path(BASE, "other_data/occurrence_waterbeetles.txt"), sep="\t", encoding = "UTF-8")
+occurrence_beetles <- read.csv("/home/rstudio/app/other_data/occurrence_waterbeetles.txt", sep="\t", encoding = "UTF-8")
 
 ##########################################################
 # Pre-defined the dataset so we can map the similarities #
@@ -48,3 +48,10 @@ a <- initiate_event_df()
 a <- a %>% select("id", "type")
 b <- full_join(a, event) %>% select(c(colnames(a)))
 
+
+
+meta <- read_xml("/home/rstudio/app/data/eml.xml")
+meta$eml$dataset$coverage$geographicCoverage$boundingCoordinates[[1]]
+
+
+file.

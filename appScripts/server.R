@@ -1,9 +1,12 @@
 ## server.R ##
-server <- function(input, output){
+server <- function(input, output, session){
   
   ###########################
   # LOAD AND UNZIP THE DATE #
   ###########################
+  
+  # Will create a folder per session
+  dir.create(paste0("/home/rstudio/app/", session$token))
   
   # Load the data given the ID of the dataset
   table_reactive = eventReactive(input$run, {
@@ -13,7 +16,8 @@ server <- function(input, output){
     #############################
     
     # Need a data directory to store the temporary files & folders
-    BASE="/home/rstudio/app/data/"
+    #BASE="/home/rstudio/app/data/"
+    BASE=paste0("/home/rstudio/app/", session$token)
 
     if(input$ID != ""){
       dataset = RJSONIO::fromJSON(paste0("http://api.gbif.org/v1/dataset/",
@@ -71,7 +75,7 @@ server <- function(input, output){
       event$date = as.Date(event$eventDate)
       event$years = as.numeric(format(event$date, format = "%Y"))
       evDate <- event %>% select(eventDate, eventID)
-      
+      print(event)
       ### Create the occurrence table ###
       occurrence <- full_join(occ_df, occurrence_data) %>% select(c(colnames(occ_df))) %>% 
         full_join(., evDate, by="eventID") %>% 
@@ -281,6 +285,7 @@ server <- function(input, output){
     p <- plot_missing_data(col_occ, "Proportion of missing values for the occurrence table")
     ggplotly(p)
   })
+  
   ###############
   ### MAP TAB ###
   ###############
@@ -288,7 +293,7 @@ server <- function(input, output){
   points <- reactive({
     
     for_map <- event_subset() %>% 
-      dplyr::select(lon = decimalLongitude, lat = decimalLatitude, eventID, coordinateUncertaintyInMeters) %>% 
+      dplyr::select(lon = decimalLongitude, lat = decimalLatitude, eventDate) %>% 
       drop_na() 
     return(for_map)
   
@@ -302,9 +307,7 @@ server <- function(input, output){
                        lng= ~lon,
                  lat= ~lat,
                  clusterOptions = markerClusterOptions(),
-                 popup = paste("event ID: ", points()$eventID, "<br>",
-                               "Coord uncertainty (meters): ", points()$coordinateUncertaintyInMeters))
-    
+                 popup = paste("event date: ", points()$eventDate, "<br>"))
     })
   
   ####################
@@ -331,7 +334,7 @@ server <- function(input, output){
  
   output$metadata <- eventReactive(input$secondselection, {
     
-    BASE=file.path(getwd(), "app/data/")
+    BASE="/home/rstudio/app/data/"
     meta <- read_xml(file.path(BASE, "eml.xml")) %>% as_list()
     
     if(input$secondselection == "Title"){
@@ -365,4 +368,12 @@ server <- function(input, output){
       meta$eml$dataset$intellectualRights[[1]][[2]][[1]][[1]]
     }
   })
+  
+  ######################
+  # ENDING THE SESSION #
+  ######################
+  session$onSessionEnded(function() {
+    unlink(paste0("/home/rstudio/app/", session$token), recursive = TRUE)
+  })
+  
 }

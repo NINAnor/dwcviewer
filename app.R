@@ -12,5 +12,7 @@ app <- shinyApp(ui = ui, server = server)
 runApp(app, host ="0.0.0.0", port = 8999, launch.browser = FALSE)
 
 # Can test the dataset with:
-# 6a948a1c-7e23-4d99-b1c1-ec578d0d3159
+# 6a948a1c-7e23-4d99-b1c1-ec578d0d3159 ptarmigan survey
+# 0ae8db45-88e0-452c-986b-c7e62393efe4 water beetles
+
 
