@@ -71,6 +71,51 @@ df_time <- function(data, var){
   return(to_plot)
 }
 
+########################
+# Initiate an event DF #
+########################
 
+initiate_event_df <- function(){
+  
+  cols_events <- c("id", "type","modified","ownerInstitutionCode","dynamicProperties", "eventID","parentEventID","samplingProtocol","sampleSizeValue","sampleSizeUnit",               
+                   "eventDate", "eventTime","eventRemarks","locationID","country","countryCode","stateProvince","municipality","locality","verbatimLocality",             
+                   "locationRemarks","decimalLatitude","decimalLongitude","geodeticDatum","coordinateUncertaintyInMeters","footprintWKT","footprintSRS")  
+  
+  class_cols_events <- c("character","character","character","character","character","character","character","character","integer","character",
+                         "character","character","character","character","character","character","character","character","character","character","character","numeric",
+                         "numeric","character","integer","character","character") # Get the class with sapply(event, class) 
+  
+  # Initiate the DF 
+  df_events <- data.frame(matrix(nrow = 0, ncol = length(cols_events)))
+  colnames(df_events) <- cols_events
+  
+  for (i in 1:length(colnames(df_events))){
+    class(df_events[,i]) <- class_cols_events[i]
+  }
+  
+  return(df_events)
+}
 
+#############################
+# Initiate an occurrence DF #
+#############################
+
+initiate_occ_df <- function(){
+  
+  cols_occurrence <- c("id", "modified", "basisOfRecord","occurrenceID","individualCount", "sex","lifeStage", "eventID", "taxonID",        
+                       "scientificName", "kingdom","phylum",  "class","order", "family", "genus", "specificEpithet")
+  
+  class_cols_occurrence <- c("character", "character", "character", "character", "integer", "character", "character", "character", "character", "character",
+                             "character", "character", "character", "character", "character", "character", "character")
+  
+  # Initiate the DF 
+  df_occurrence <- data.frame(matrix(nrow = 0, ncol = length(cols_occurrence)))
+  colnames(df_occurrence) <- cols_occurrence
+  
+  for (i in 1:length(colnames(df_occurrence))){
+    class(df_occurrence[,i]) <- class_cols_occurrence[i]
+  }
+  
+  return(df_occurrence)
+}
 

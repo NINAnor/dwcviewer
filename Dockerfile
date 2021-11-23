@@ -20,7 +20,11 @@ RUN R -e "devtools::install_github('hadley/emo')"
     
 COPY . ./home/rstudio/app/
 
-CMD Rscript ./home/rstudio/app/app.R
+# Change the user settings
+RUN mkdir -p ./home/rstudio/.config/rstudio/
+RUN cp ./home/rstudio/app/rstudio-prefs.json ./home/rstudio/.config/rstudio/
+
+#CMD Rscript ./home/rstudio/app/app.R
 
 
 

@@ -8,7 +8,12 @@ server <- function(input, output){
   # Load the data given the ID of the dataset
   table_reactive = eventReactive(input$run, {
     
-    BASE=file.path(getwd(), "app/data/")
+    #############################
+    # Unpack the data in /data/ #
+    #############################
+    
+    # Need a data directory to store the temporary files & folders
+    BASE="/home/rstudio/app/data/"
 
     if(input$ID != ""){
       dataset = RJSONIO::fromJSON(paste0("http://api.gbif.org/v1/dataset/",
@@ -22,19 +27,58 @@ server <- function(input, output){
     else{
       unzip (input$upload$datapath, exdir = file.path(BASE))
     }
-      
-    event <- read.csv(file.path(BASE, "event.txt"), sep="\t", encoding = "UTF-8") %>% select(-id)
-    event$date = as.Date(event$eventDate)
-    event$years = as.numeric(format(event$date, format = "%Y"))
-    evDate <- event %>% select(eventDate, eventID)
     
-    # Map the data of events to the occurrence table
-    occurrence <- read.csv(file.path(BASE, "occurrence.txt"), sep="\t", encoding = "UTF-8") %>% 
-      select(-id) %>% 
-      full_join(., evDate, by="eventID") %>% 
-      drop_na(occurrenceID)
-    occurrence$eventDate = as.Date(occurrence$eventDate)
-    occurrence$years = format(occurrence$eventDate, format = "%Y")
+    ########################################
+    # Initiate empty event & occurrence df #
+    ########################################
+    event_df <- initiate_event_df()
+    occ_df <- initiate_occ_df()
+
+    #######################################
+    # PROCESS EVENT AND OCCURRENCE TABLES #
+    #######################################
+    
+    # If there is an event.txt file
+    ###############################
+    if(file.exists(file.path(BASE, "event.txt"))){
+      
+      ### Event ###
+      event_data <- read.csv(file.path(BASE, "event.txt"), sep="\t", encoding = "UTF-8")
+      event <- full_join(event_df, event_data) %>% select(c(colnames(event_df)))
+      
+      # reformat the date
+      event$date = as.Date(event$eventDate)
+      event$years = as.numeric(format(event$date, format = "%Y"))
+      evDate <- event %>% select(eventDate, eventID)
+
+      ### Occurrence ###
+      occurrence_data <- read.csv(file.path(BASE, "occurrence.txt"), sep="\t", encoding = "UTF-8") 
+      occurrence <- full_join(occ_df, occurrence_data) %>% select(c(colnames(occ_df))) %>% 
+        full_join(., evDate, by="eventID") %>% 
+        drop_na(occurrenceID)
+      occurrence$eventDate = as.Date(occurrence$eventDate)
+      occurrence$years = format(occurrence$eventDate, format = "%Y")
+    }
+    
+    # If there isn't an event.txt, create it
+    ########################################
+    else{
+      occurrence_data <- read.csv(file.path(BASE, "occurrence.txt"), sep="\t", encoding = "UTF-8") 
+      
+      ### Create the event table ###
+      event <- full_join(event_df, occurrence_data) %>% select(c(colnames(event_df)))
+      # reformat the date
+      event$date = as.Date(event$eventDate)
+      event$years = as.numeric(format(event$date, format = "%Y"))
+      evDate <- event %>% select(eventDate, eventID)
+      
+      ### Create the occurrence table ###
+      occurrence <- full_join(occ_df, occurrence_data) %>% select(c(colnames(occ_df))) %>% 
+        full_join(., evDate, by="eventID") %>% 
+        drop_na(occurrenceID)
+      occurrence$eventDate = as.Date(occurrence$eventDate)
+      occurrence$years = format(occurrence$eventDate, format = "%Y")
+    }
     
     # Get the citation of this dataset
     meta <- read_xml(file.path(BASE, "eml.xml")) %>% as_list()

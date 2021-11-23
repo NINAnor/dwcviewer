@@ -1,0 +1,85 @@
+<eml:eml xmlns:eml="eml://ecoinformatics.org/eml-2.1.1"
+         xmlns:dc="http://purl.org/dc/terms/"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="eml://ecoinformatics.org/eml-2.1.1 http://rs.gbif.org/schema/eml-gbif-profile/1.1/eml.xsd"
+         packageId="0ae8db45-88e0-452c-986b-c7e62393efe4/v1.1" system="http://gbif.org" scope="system"
+         xml:lang="eng">
+
+<dataset>
+  <alternateIdentifier>0ae8db45-88e0-452c-986b-c7e62393efe4</alternateIdentifier>
+  <alternateIdentifier>https://ipt.gbif.no/resource?r=nmbu-waterbeetles</alternateIdentifier>
+  <title xml:lang="eng">Water Beetles from Norway					</title>
+      <creator>
+    <individualName>
+        <givenName>Ole Wiggo</givenName>
+      <surName>Røstad</surName>
+    </individualName>
+    <organizationName>NMBU</organizationName>
+    <address>
+        <country>NO</country>
+    </address>
+    <electronicMailAddress>ole.rostad@nmbu.no</electronicMailAddress>
+      </creator>
+      <metadataProvider>
+    <individualName>
+        <givenName>Mahdieh</givenName>
+      <surName>Tourani</surName>
+    </individualName>
+    <organizationName>NMBU</organizationName>
+    <electronicMailAddress>mahdieh.tourani@nmbu.no</electronicMailAddress>
+      </metadataProvider>
+      <associatedParty>
+    <individualName>
+        <givenName>Rukaya</givenName>
+      <surName>Johaadien</surName>
+    </individualName>
+    <electronicMailAddress>r.s.johaadien@nhm.uio.no</electronicMailAddress>
+    <role>user</role>
+      </associatedParty>
+  <pubDate>
+      2020-01-17
+  </pubDate>
+  <language>eng</language>
+  <abstract>
+    <para>Water Beetles were opportunistically collected from different locations across Norway (mostly, south-eastern Norway) using bottle traps.	</para>
+  </abstract>
+      <keywordSet>
+            <keyword>Occurrence</keyword>
+        <keywordThesaurus>GBIF Dataset Type Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_type.xml</keywordThesaurus>
+      </keywordSet>
+      <keywordSet>
+            <keyword>Specimen</keyword>
+        <keywordThesaurus>GBIF Dataset Subtype Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_subtype.xml</keywordThesaurus>
+      </keywordSet>
+  <intellectualRights>
+    <para>This work is licensed under a <ulink url="http://creativecommons.org/licenses/by/4.0/legalcode"><citetitle>Creative Commons Attribution (CC-BY) 4.0 License</citetitle></ulink>.</para>
+  </intellectualRights>
+  <maintenance>
+    <description>
+      <para></para>
+    </description>
+    <maintenanceUpdateFrequency>unkown</maintenanceUpdateFrequency>
+  </maintenance>
+
+      <contact>
+    <individualName>
+        <givenName>Ole Wiggo</givenName>
+      <surName>Røstad</surName>
+    </individualName>
+    <organizationName>NMBU</organizationName>
+    <address>
+        <country>NO</country>
+    </address>
+    <electronicMailAddress>ole.rostad@nmbu.no</electronicMailAddress>
+      </contact>
+</dataset>
+  <additionalMetadata>
+    <metadata>
+      <gbif>
+          <dateStamp>2020-01-17T13:13:00.273+01:00</dateStamp>
+          <hierarchyLevel>dataset</hierarchyLevel>
+          <dc:replaces>0ae8db45-88e0-452c-986b-c7e62393efe4/v1.1.xml</dc:replaces>
+      </gbif>
+    </metadata>
+  </additionalMetadata>
+</eml:eml>

@@ -12,23 +12,23 @@ customTheme <- dashboardthemes::shinyDashboardThemeDIY(
   ,bodyBackColor = "rgb(255,255,255)"
   
   ### header
-  ,logoBackColor = "#ff6e40"
+  ,logoBackColor = "#f26641"
   
-  ,headerButtonBackColor = "#ff6e40"
+  ,headerButtonBackColor = "#f26641"
   ,headerButtonIconColor = "rgb(255,255,255)"
-  ,headerButtonBackColorHover = "#ff6e40"
+  ,headerButtonBackColorHover = "#f26641"
   ,headerButtonIconColorHover = "rgb(0,0,0)"
   
-  ,headerBackColor = "#ffc13b"
+  ,headerBackColor = "#8bc751"
   ,headerBoxShadowColor = "#aaaaaa"
   ,headerBoxShadowSize = "2px 2px 2px"
   
   ### sidebar
   ,sidebarBackColor = dashboardthemes::cssGradientThreeColors(
     direction = "down"
-    ,colorStart = "#1e3d59"
-    ,colorMiddle = "#1e3d59"
-    ,colorEnd = "#1e3d59"
+    ,colorStart = "#303030"
+    ,colorMiddle = "#303030"
+    ,colorEnd = "#303030"
     ,colorStartPos = 0
     ,colorMiddlePos = 50
     ,colorEndPos = 100
@@ -56,9 +56,9 @@ customTheme <- dashboardthemes::shinyDashboardThemeDIY(
   
   ,sidebarTabBackColorSelected = dashboardthemes::cssGradientThreeColors(
     direction = "right"
-    ,colorStart = "#ffc13b"
-    ,colorMiddle = "#ffc13b"
-    ,colorEnd = "#ffc13b"
+    ,colorStart = "#ff6e40"
+    ,colorMiddle = "#ff6e40"
+    ,colorEnd = "#ff6e40"
     ,colorStartPos = 0
     ,colorMiddlePos = 30
     ,colorEndPos = 100
@@ -68,9 +68,9 @@ customTheme <- dashboardthemes::shinyDashboardThemeDIY(
   
   ,sidebarTabBackColorHover = dashboardthemes::cssGradientThreeColors(
     direction = "right"
-    ,colorStart = "#ffc13b"
-    ,colorMiddle = "#ffc13b"
-    ,colorEnd = "#ffc13b"
+    ,colorStart = "#ff6e40"
+    ,colorMiddle = "#ff6e40"
+    ,colorEnd = "#ff6e40"
     ,colorStartPos = 0
     ,colorMiddlePos = 30
     ,colorEndPos = 100
