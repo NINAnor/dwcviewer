@@ -111,15 +111,15 @@ server <- function(input, output, session){
   output$years <- renderUI({
     
     y <- event() 
-    
+
     sliderInput("years", 
                 label = 
                   shiny::HTML("<p><span style='color: white'>Select years to be vizualised:</span></p>"), 
-                min = min(y$years, isolate(input$years)),
-                max = max(y$years, isolate(input$years)),
-                value = c(min(y$years, isolate(input$years)), 
-                          max(y$years, isolate(input$years))), 
-                max(y$years, isolate(input$years)),
+                min = min(y$years, isolate(input$years), na.rm = TRUE),
+                max = max(y$years, isolate(input$years), na.rm = TRUE),
+                value = c(min(y$years, isolate(input$years), na.rm = TRUE), 
+                          max(y$years, isolate(input$years), na.rm = TRUE)), 
+                max(y$years, isolate(input$years), na.rm = TRUE),
     ticks = FALSE,
     step = 1,
     sep = "")
@@ -220,7 +220,6 @@ server <- function(input, output, session){
   ### SUBMENU EVENT STATS ###
   ###########################
   
-  # FACET the sampling protocol
   output$geography_plot <- renderPlotly({
     df <- event_subset() %>% group_by(event()[input$geography]) %>% summarise(n = n()) 
     p <- plot_interactive(df, input$geography, "")
@@ -232,7 +231,8 @@ server <- function(input, output, session){
     ggplotly(p) })
   
   output$sampling <- renderPlotly({
-    
+  
+  # FACET the sampling protocol  
   p <- event_subset() %>% 
     select(samplingProtocol, sampleSizeValue, sampleSizeUnit) %>% 
     drop_na() %>% 
