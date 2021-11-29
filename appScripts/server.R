@@ -75,7 +75,7 @@ server <- function(input, output, session){
       event$date = as.Date(event$eventDate)
       event$years = as.numeric(format(event$date, format = "%Y"))
       evDate <- event %>% select(eventDate, eventID)
-      print(event)
+
       ### Create the occurrence table ###
       occurrence <- full_join(occ_df, occurrence_data) %>% select(c(colnames(occ_df))) %>% 
         full_join(., evDate, by="eventID") %>% 
@@ -106,6 +106,16 @@ server <- function(input, output, session){
                 choices = as.character(unlist(choices)),
                 selected = NULL)
   })
+  
+  output$geography <- renderUI({
+    
+    geo_cols <- c("country", "stateProvince", "municipality", "locality")
+    choice <- geo_cols[ geo_cols %in% colnames(event()) ] 
+    # Data is in the "template" sheet so makes ense that all the choices show up!
+    
+    selectInput("geography",label= shiny::HTML("Select a geographical level"),
+                choices = choice)
+})
 
   # Select years to display
   output$years <- renderUI({
@@ -221,7 +231,9 @@ server <- function(input, output, session){
   ###########################
   
   output$geography_plot <- renderPlotly({
-    df <- event_subset() %>% group_by(event()[input$geography]) %>% summarise(n = n()) 
+    df <- event_subset() %>% 
+      group_by(event_subset()[input$geography]) %>% 
+      summarise(n = n()) 
     p <- plot_interactive(df, input$geography, "")
     ggplotly(p) })
   
@@ -231,20 +243,32 @@ server <- function(input, output, session){
     ggplotly(p) })
   
   output$sampling <- renderPlotly({
-  
-  # FACET the sampling protocol  
-  p <- event_subset() %>% 
-    select(samplingProtocol, sampleSizeValue, sampleSizeUnit) %>% 
-    drop_na() %>% 
-    ggplot(aes(x = sampleSizeValue, fill=samplingProtocol)) +
-    geom_density() +
-    xlab("Sample size value") +
-    ylab("Propotion") +
-    theme_classic() + 
-    facet_grid(.~samplingProtocol) +
-    scale_fill_viridis(option="D", discrete=TRUE) + 
-    theme(legend.position = "none")
-  ggplotly(p)
+    
+  sP <- event_subset() %>% select(samplingProtocol)
+
+  if (all(is.na(sP))){
+    
+    df <- occ_subset() %>% group_by(basisOfRecord) %>% summarise(n = n()) 
+    p <- plot_interactive(df, "basisOfRecord", "Basis of record")
+    ggplotly(p)
+  }
+    
+  else {
+    
+    # FACET the sampling protocol  
+    p <- event_subset() %>% 
+      select(samplingProtocol, sampleSizeValue, sampleSizeUnit) %>% 
+      drop_na() %>% 
+      ggplot(aes(x = sampleSizeValue, fill=samplingProtocol)) +
+      geom_density() +
+      xlab("Sample size value") +
+      ylab("Propotion") +
+      theme_classic() + 
+      facet_grid(.~samplingProtocol) +
+      scale_fill_viridis(option="D", discrete=TRUE) + 
+      theme(legend.position = "none")
+    ggplotly(p)
+  }
   })
   
   

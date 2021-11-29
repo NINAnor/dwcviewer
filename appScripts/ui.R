@@ -29,8 +29,8 @@ sidebar <- shinydashboard::dashboardSidebar(
              ),
     
     menuItem("Statistics", tabName = "stats", icon = icon("chart-bar"),
-             menuSubItem("Occurrence statistics",icon = icon("folder-open"), tabName = "occ_stats"),
              menuSubItem("Event statistics",icon = icon("folder-open"), tabName = "event_stats"),
+             menuSubItem("Occurrence statistics",icon = icon("folder-open"), tabName = "occ_stats"),
              menuSubItem("Number of events through time",icon = icon("stopwatch"), tabName = "time"),
              menuSubItem("Exploring missing data", icon = icon("question-circle"), tabName = "missing")
              ),
@@ -74,6 +74,16 @@ body <- shinydashboard::dashboardBody(
             )
     ),
     
+    tabItem(tabName = "event_stats",
+            fluidRow(
+              box(plotlyOutput("geography_plot"),
+                  uiOutput("geography")),
+              box(plotlyOutput("uncertainty")),
+              box(plotlyOutput("sampling"), width = 12)
+            )
+            
+    ),
+    
     tabItem(tabName = "occ_stats",
             fluidRow(
               box(plotlyOutput('sex')),
@@ -81,21 +91,6 @@ body <- shinydashboard::dashboardBody(
               box(plotlyOutput('taxon_plot')),
               box(plotlyOutput('observation'))
             )
-    ),
-    
-    tabItem(tabName = "event_stats",
-            fluidRow(
-              box(plotlyOutput("geography_plot"),
-              selectInput("geography",label= shiny::HTML("Select a geographical level"),
-                          choices = c("Country"= "country",
-                                      "State / Province " = "stateProvince",
-                                      "Municipality" = "municipality",
-                                      "Locality" = "locality"))
-              ),
-              box(plotlyOutput("uncertainty")),
-              box(plotlyOutput("sampling"), width = 12)
-            )
-            
     ),
     
     tabItem(tabName = "missing",
