@@ -11,86 +11,85 @@ server <- function(input, output, session){
   # Load the data given the ID of the dataset
   table_reactive = eventReactive(input$run, {
     
-    #############################
-    # Unpack the data in /data/ #
-    #############################
+  #############################
+  # Unpack the data in /data/ #
+  #############################
     
-    # Need a data directory to store the temporary files & folders
-    #BASE="/home/rstudio/app/data/"
-    BASE=paste0("/home/rstudio/app/", session$token)
+  # Need a data directory to store the temporary files & folders
+  #BASE="/home/rstudio/app/data/"
+  BASE=paste0("/home/rstudio/app/", session$token)
 
-    if(input$ID != ""){
-      dataset = RJSONIO::fromJSON(paste0("http://api.gbif.org/v1/dataset/",
+  if(input$ID != ""){
+    dataset = RJSONIO::fromJSON(paste0("http://api.gbif.org/v1/dataset/",
                                          input$ID,
                                          "/endpoint"))
-      endpoint_url <- dataset[[1]]$url 
-      download.file(endpoint_url, destfile=file.path(BASE, "temp.zip"), mode="wb")
-      unzip (file.path(BASE, "temp.zip"), exdir = file.path(BASE))
-    }
+    endpoint_url <- dataset[[1]]$url 
+    download.file(endpoint_url, destfile=file.path(BASE, "temp.zip"), mode="wb")
+    unzip (file.path(BASE, "temp.zip"), exdir = file.path(BASE))
+  }
     
-    else{
-      unzip (input$upload$datapath, exdir = file.path(BASE))
-    }
+  else{
+    unzip (input$upload$datapath, exdir = file.path(BASE))
+  }
     
-    ########################################
-    # Initiate empty event & occurrence df #
-    ########################################
-    event_df <- initiate_event_df()
-    occ_df <- initiate_occ_df()
+  ########################################
+  # Initiate empty event & occurrence df #
+  ########################################
+  event_df <- initiate_event_df()
+  occ_df <- initiate_occ_df()
 
-    #######################################
-    # PROCESS EVENT AND OCCURRENCE TABLES #
-    #######################################
+  #######################################
+  # PROCESS EVENT AND OCCURRENCE TABLES #
+  #######################################
     
-    # If there is an event.txt file
-    ###############################
-    if(file.exists(file.path(BASE, "event.txt"))){
+  # If there is an event.txt file
+  ###############################
+  if(file.exists(file.path(BASE, "event.txt"))){
       
-      ### Event ###
-      event_data <- read.csv(file.path(BASE, "event.txt"), sep="\t", encoding = "UTF-8")
-      event <- full_join(event_df, event_data) %>% select(c(colnames(event_df)))
+    ### Event ###
+    event_data <- read.csv(file.path(BASE, "event.txt"), sep="\t", encoding = "UTF-8")
+    event <- full_join(event_df, event_data) %>% select(c(colnames(event_df)))
       
-      # reformat the date
-      event$date = as.Date(event$eventDate)
-      event$years = as.numeric(format(event$date, format = "%Y"))
-      evDate <- event %>% select(eventDate, eventID)
+    # reformat the date
+    event$date = as.Date(event$eventDate)
+    event$years = as.numeric(format(event$date, format = "%Y"))
+    evDate <- event %>% select(eventDate, eventID)
 
-      ### Occurrence ###
-      occurrence_data <- read.csv(file.path(BASE, "occurrence.txt"), sep="\t", encoding = "UTF-8") 
-      occurrence <- full_join(occ_df, occurrence_data) %>% select(c(colnames(occ_df))) %>% 
-        full_join(., evDate, by="eventID") %>% 
-        drop_na(occurrenceID)
+    ### Occurrence ###
+    occurrence_data <- read.csv(file.path(BASE, "occurrence.txt"), sep="\t", encoding = "UTF-8") 
+    occurrence <- full_join(occ_df, occurrence_data) %>% select(c(colnames(occ_df))) %>% 
+      full_join(., evDate, by="eventID") %>% 
+      drop_na(occurrenceID)
+    occurrence$eventDate = as.Date(occurrence$eventDate)
+    occurrence$years = format(occurrence$eventDate, format = "%Y")
+  }
+    
+  # If there isn't an event.txt, create it
+  ########################################
+  else{
+    occurrence_data <- read.csv(file.path(BASE, "occurrence.txt"), sep="\t", encoding = "UTF-8") 
+      
+    ### Create the event table ###
+    event <- full_join(event_df, occurrence_data) %>% select(c(colnames(event_df)))
+    # reformat the date
+    event$date = as.Date(event$eventDate)
+    event$years = as.numeric(format(event$date, format = "%Y"))
+    evDate <- event %>% select(eventDate, eventID)
+
+    ### Create the occurrence table ###
+    occurrence <- full_join(occ_df, occurrence_data) %>% select(c(colnames(occ_df))) %>% 
+      full_join(., evDate, by="eventID") %>% 
+      drop_na(occurrenceID)
       occurrence$eventDate = as.Date(occurrence$eventDate)
       occurrence$years = format(occurrence$eventDate, format = "%Y")
-    }
+  }
     
-    # If there isn't an event.txt, create it
-    ########################################
-    else{
-      occurrence_data <- read.csv(file.path(BASE, "occurrence.txt"), sep="\t", encoding = "UTF-8") 
-      
-      ### Create the event table ###
-      event <- full_join(event_df, occurrence_data) %>% select(c(colnames(event_df)))
-      # reformat the date
-      event$date = as.Date(event$eventDate)
-      event$years = as.numeric(format(event$date, format = "%Y"))
-      evDate <- event %>% select(eventDate, eventID)
-
-      ### Create the occurrence table ###
-      occurrence <- full_join(occ_df, occurrence_data) %>% select(c(colnames(occ_df))) %>% 
-        full_join(., evDate, by="eventID") %>% 
-        drop_na(occurrenceID)
-      occurrence$eventDate = as.Date(occurrence$eventDate)
-      occurrence$years = format(occurrence$eventDate, format = "%Y")
-    }
+  # Get the citation of this dataset
+  meta <- read_xml(file.path(BASE, "eml.xml")) %>% as_list()
+  output$gbif_citation <- renderText(meta$eml$additionalMetadata$metadata$gbif$citation[[1]])  
     
-    # Get the citation of this dataset
-    meta <- read_xml(file.path(BASE, "eml.xml")) %>% as_list()
-    output$gbif_citation <- renderText(meta$eml$additionalMetadata$metadata$gbif$citation[[1]])  
-    
-    out <- list(event, occurrence)
-    return(out)
-    
+  out <- list(event, occurrence)
+  return(out)
   })
   
   ############################
