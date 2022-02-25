@@ -6,4 +6,4 @@ docker run --rm -it \
     -v $PWD:/home/rstudio/app \
     -v $HOME/Downloads/:/home/benjamin.cretois/Downloads/ \
     -e DISABLE_AUTH=true \
-    dwcviewer:latest
+    dwcaviewer:latest

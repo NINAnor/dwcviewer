@@ -121,4 +121,21 @@ event %>%
   facet_grid(.~samplingProtocol) +
   scale_fill_viridis(option="D", discrete=TRUE) + 
   theme(legend.position = "none")
+
+
+#########################
+# To parse the metadata #
+#########################
+
+test_data <- "/home/rstudio/app/other_data/eml_lepi.xml"
+
+# Works fine
+meta <- xml2::read_xml(test_data) %>% as_list()
+meta$eml
+
+w <- sprintf("West: %s", meta$eml$dataset$coverage$geographicCoverage$boundingCoordinates$westBoundingCoordinate)
+e <- sprintf("East: %s", meta$eml$dataset$coverage$geographicCoverage$boundingCoordinates$eastBoundingCoordinate)
+n <- sprintf("North: %s", meta$eml$dataset$coverage$geographicCoverage$boundingCoordinates$northBoundingCoordinate)
+s <- sprintf("South: %s", meta$eml$dataset$coverage$geographicCoverage$boundingCoordinates$southBoundingCoordinate)
+print(paste(n, w, s, e))
   

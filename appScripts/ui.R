@@ -127,6 +127,10 @@ body <- shinydashboard::dashboardBody(
                           choices = c("Project", "Methods", "Geographical coverage", "Intellectual copyrights")),
               uiOutput("secondselection"),
               textOutput("metadata"),
+              tags$head(tags$style("#metadata{color: black;
+                                 font-size: 20px;
+                                 font-style: normal;
+                                 }"))
             ),
             br(),
             br(),

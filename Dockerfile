@@ -17,6 +17,7 @@ RUN install2.r --error \
     dashboardthemes
     
 RUN R -e "devtools::install_github('hadley/emo')"
+RUN R -e "devtools::install_github('LivingNorway/LivingNorwayR')"
     
 COPY . ./home/rstudio/app/
 

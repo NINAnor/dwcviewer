@@ -357,7 +357,7 @@ server <- function(input, output, session){
  
   output$metadata <- eventReactive(input$secondselection, {
     
-    BASE="/home/rstudio/app/data/"
+    BASE=paste0("/home/rstudio/app/", session$token)
     meta <- read_xml(file.path(BASE, "eml.xml")) %>% as_list()
     
     if(input$secondselection == "Title"){
@@ -385,7 +385,11 @@ server <- function(input, output, session){
       meta$eml$dataset$coverage$geographicCoverage$geographicDescription[[1]]
     }
     else if(input$secondselection == "Bounding coordinates"){
-      meta$eml$dataset$coverage$geographicCoverage$boundingCoordinates[[1]]
+      w <- sprintf("West: %s", meta$eml$dataset$coverage$geographicCoverage$boundingCoordinates$westBoundingCoordinate)
+      e <- sprintf("East: %s", meta$eml$dataset$coverage$geographicCoverage$boundingCoordinates$eastBoundingCoordinate)
+      n <- sprintf("North: %s", meta$eml$dataset$coverage$geographicCoverage$boundingCoordinates$northBoundingCoordinate)
+      s <- sprintf("South: %s", meta$eml$dataset$coverage$geographicCoverage$boundingCoordinates$southBoundingCoordinate)
+      print(paste(n, w, s, e))
     }
     else if(input$firstselection == "Intellectual copyrights"){
       meta$eml$dataset$intellectualRights[[1]][[2]][[1]][[1]]
@@ -398,5 +402,4 @@ server <- function(input, output, session){
   session$onSessionEnded(function() {
     unlink(paste0("/home/rstudio/app/", session$token), recursive = TRUE)
   })
-  
 }
