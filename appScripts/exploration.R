@@ -1,6 +1,6 @@
-event <- read.csv("/home/rstudio/app/data/unzip/event.txt", sep="\t", encoding = "UTF-8") %>% select(-id)
-occ <- read.csv("/home/rstudio/app/data/unzip/occurrence.txt", sep="\t", encoding = "UTF-8") %>% select(-id) 
-meta <- read_xml("/home/rstudio/app/data/unzip/eml.xml") %>% as_list()
+event <- read.csv("/home/rstudio/app/exple/data1/event.txt", sep="\t", encoding = "UTF-8") %>% select(-id)
+occ <- read.csv("/home/rstudio/app/exple/data1/occurrence.txt", sep="\t", encoding = "UTF-8") %>% select(-id) 
+meta <- read_xml("/home/rstudio/app/exple/data1/eml.xml") %>% as_list()
 
 meta["eml"]["dataset"]
 
@@ -41,6 +41,29 @@ meta$eml$additionalMetadata$metadata$gbif$citation[[1]]
 ################################
 # Do a thematic metadata TAB
 ##############################
+
+meta$eml$additionalMetadata$metadata
+
+# Contact person
+name <- meta$eml$dataset$creator$individualName$givenName[[1]]
+surname <- meta$eml$dataset$creator$individualName$surName[[1]]
+position <- meta$eml$dataset$creator$positionName[[1]]
+mail <- meta$eml$dataset$creator$electronicMailAddress[[1]]
+phone <- meta$eml$dataset$creator$phone
+
+institution <- meta$eml$dataset$creator$organizationName[[1]]
+adress <- meta$eml$dataset$creator$address$deliveryPoint[[1]]
+city <- meta$eml$dataset$creator$address$city[[1]]
+postalCode<- meta$eml$dataset$creator$address$postalCode[[1]]
+country <- meta$eml$dataset$creator$address$country[[1]]
+
+
+cinfo <- print(paste0(name, surname, '\n', position, '\n', mail, '\n', phone,
+             '\n', institution, '\n', adress, '\n', city, '\n', postalCode, " ", country))
+cat(cinfo)
+strsplit(cinfo, "\n")[[1]]
+
+
 
 meta$eml$dataset$title[[1]]
 

@@ -26,7 +26,7 @@ RUN mkdir -p ./home/rstudio/.config/rstudio/
 RUN cp ./home/rstudio/app/rstudio-prefs.json ./home/rstudio/.config/rstudio/
 
 # Comment out and run docker_run_rstudio.sh for development
-CMD Rscript ./home/rstudio/app/app.R
+#CMD Rscript ./home/rstudio/app/app.R
 
 
 

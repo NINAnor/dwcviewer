@@ -87,6 +87,25 @@ server <- function(input, output, session){
   # Get the citation of this dataset
   meta <- read_xml(file.path(BASE, "eml.xml")) %>% as_list()
   output$gbif_citation <- renderText(meta$eml$additionalMetadata$metadata$gbif$citation[[1]])  
+  
+  # Contact person
+  # Contact person
+  name <- meta$eml$dataset$creator$individualName$givenName[[1]]
+  surname <- meta$eml$dataset$creator$individualName$surName[[1]]
+  position <- meta$eml$dataset$creator$positionName[[1]]
+  mail <- meta$eml$dataset$creator$electronicMailAddress[[1]]
+  phone <- meta$eml$dataset$creator$phone
+  
+  institution <- meta$eml$dataset$creator$organizationName[[1]]
+  adress <- meta$eml$dataset$creator$address$deliveryPoint[[1]]
+  city <- meta$eml$dataset$creator$address$city[[1]]
+  postalCode<- meta$eml$dataset$creator$address$postalCode[[1]]
+  country <- meta$eml$dataset$creator$address$country[[1]]
+  
+  output$contactInfo <- renderText(print(paste0(name, " ", surname, ", ", position)))
+  output$contact <- renderText(print(paste0("email: ", mail, "; ", "phone number: ",phone)))
+  output$institution <- renderText(institution)
+  output$address <- renderText(print(paste0(adress, " ", city, " ", postalCode, " ", country)))
     
   out <- list(event, occurrence)
   return(out)
@@ -259,7 +278,7 @@ server <- function(input, output, session){
       select(samplingProtocol, sampleSizeValue, sampleSizeUnit) %>% 
       drop_na() %>% 
       ggplot(aes(x = sampleSizeValue, fill=samplingProtocol)) +
-      geom_density() +
+      geom_histogram() +
       xlab("Sample size value") +
       ylab("Propotion") +
       theme_classic() + 

@@ -4,7 +4,7 @@
 header <- shinydashboard::dashboardHeader(title = "DwCviewer",
                           tags$li(
                             a(
-                              strong("ABOUT"),
+                              strong("Gitlab repo"),
                               height = 40,
                               href = "https://gitlab.com/bencretois/dwcaviewer",
                               title = "",
@@ -49,7 +49,8 @@ sidebar <- shinydashboard::dashboardSidebar(
                          choices = c("Class"= "class",
                                      "Order" = "order",
                                      "Family" = "family",
-                                     "Genus" = "genus")),
+                                     "Genus" = "genus",
+                                     "Species" = "scientificName")),
     uiOutput("subtaxon"),
     uiOutput("years")
   ),
@@ -136,7 +137,14 @@ body <- shinydashboard::dashboardBody(
             br(),
             hr(),
             h3("How to cite this dataset: "),
-            textOutput("gbif_citation")
+            textOutput("gbif_citation"),
+            br(),
+            h3("Contact person:"),
+            textOutput("contactInfo"),
+            textOutput("contact"),
+            br(),
+            textOutput("institution"),
+            textOutput("address")
         ) 
     )
 )
