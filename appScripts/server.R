@@ -47,7 +47,10 @@ server <- function(input, output, session){
   if(file.exists(file.path(BASE, "event.txt"))){
       
     ### Event ###
-    event_data <- read.csv(file.path(BASE, "event.txt"), sep="\t", encoding = "UTF-8")
+    
+    event_data <- fread(file.path(BASE, "event.txt"), sep="\t", encoding = "UTF-8", 
+                        colClasses = unlist(lapply(event_df, class)))
+    #event_data <- read.csv(file.path(BASE, "event.txt"), sep="\t", encoding = "UTF-8")
     event <- full_join(event_df, event_data) %>% select(c(colnames(event_df)))
       
     # reformat the date
@@ -56,7 +59,9 @@ server <- function(input, output, session){
     evDate <- event %>% select(eventDate, eventID)
 
     ### Occurrence ###
-    occurrence_data <- read.csv(file.path(BASE, "occurrence.txt"), sep="\t", encoding = "UTF-8") 
+    occurrence_data <- fread(file.path(BASE, "occurrence.txt"), sep="\t", encoding = "UTF-8", 
+                             colClasses = unlist(lapply(occ_df, class))) 
+    #occurrence_data <- read.csv(file.path(BASE, "occurrence.txt"), sep="\t", encoding = "UTF-8") 
     occurrence <- full_join(occ_df, occurrence_data) %>% select(c(colnames(occ_df))) %>% 
       full_join(., evDate, by="eventID") %>% 
       drop_na(occurrenceID)

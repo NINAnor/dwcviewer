@@ -2,6 +2,34 @@ event <- read.csv("/home/rstudio/app/exple/data1/event.txt", sep="\t", encoding 
 occ <- read.csv("/home/rstudio/app/exple/data1/occurrence.txt", sep="\t", encoding = "UTF-8") %>% select(-id) 
 meta <- read_xml("/home/rstudio/app/exple/data1/eml.xml") %>% as_list()
 
+
+event_df <- initiate_event_df()
+
+library(data.table)
+
+
+
+aa = fread("/home/rstudio/app/exple/data1/event.txt", sep="\t", encoding = "UTF-8", 
+           colClasses = unlist(lapply(event_df, class)))
+
+?fread
+
+unlist(lapply(aa, class))
+
+class(event_df)
+
+
+class(aa$modified)
+class(event_df$modified)
+
+event <- full_join(event_df, aa) %>% select(c(colnames(event_df)))
+
+colClasses
+
+
+
+
+
 meta["eml"]["dataset"]
 
 input = "order"

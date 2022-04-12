@@ -1,0 +1,131 @@
+<eml:eml xmlns:eml="eml://ecoinformatics.org/eml-2.1.1"
+         xmlns:dc="http://purl.org/dc/terms/"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="eml://ecoinformatics.org/eml-2.1.1 http://rs.gbif.org/schema/eml-gbif-profile/1.1/eml.xsd"
+         packageId="http://data.nina.no:8080/ipt/resource?id=pukkellaks2019/v1.0" system="http://gbif.org" scope="system"
+         xml:lang="eng">
+
+<dataset>
+  <alternateIdentifier>http://data.nina.no:8080/ipt/resource?r=pukkellaks2019</alternateIdentifier>
+  <title xml:lang="eng">Pukkellaks i Norge 2017</title>
+      <creator>
+    <individualName>
+        <givenName>Henrik</givenName>
+      <surName>Hårdensson Berntsen</surName>
+    </individualName>
+    <organizationName>Norwegian Institute for Nature Research</organizationName>
+    <positionName>Researcher</positionName>
+    <address>
+        <deliveryPoint>Postboks 5685 Torgarden,</deliveryPoint>
+        <city>TRONDHEIM</city>
+        <postalCode>7485</postalCode>
+        <country>NO</country>
+    </address>
+    <electronicMailAddress>henrik.berntsen@nina.no</electronicMailAddress>
+      </creator>
+      <creator>
+    <individualName>
+        <givenName>Ingebrigt</givenName>
+      <surName>Uglem</surName>
+    </individualName>
+    <organizationName>Norwegian Institute for Nature Research</organizationName>
+    <positionName>Researcher</positionName>
+    <address>
+        <deliveryPoint>Postboks 5685 Torgarden,</deliveryPoint>
+        <city>TRONDHEIM</city>
+        <postalCode>7485</postalCode>
+        <country>NO</country>
+    </address>
+    <electronicMailAddress>ingebrigt.uglem@nina.no</electronicMailAddress>
+      </creator>
+      <metadataProvider>
+    <individualName>
+        <givenName>Roald</givenName>
+      <surName>Vang</surName>
+    </individualName>
+    <electronicMailAddress>rv@nina.no</electronicMailAddress>
+          <userId directory="http://orcid.org/">0000-0002-4006-8689</userId>
+      </metadataProvider>
+  <pubDate>
+      2019-04-11
+  </pubDate>
+  <language>eng</language>
+  <abstract>
+    <para>Observations of pink salmon in Norwegian rivers in 2017. The data summarizes the total number of observed pink salmon per river. Observations of pink salmon in rivers include 1) catches of pink salmon registered by anglers and 2) visual observations of pink salmon made by researchers during surveys in rivers. </para>
+  </abstract>
+      <keywordSet>
+            <keyword>Occurrence</keyword>
+        <keywordThesaurus>GBIF Dataset Type Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_type.xml</keywordThesaurus>
+      </keywordSet>
+      <keywordSet>
+            <keyword>Observation</keyword>
+        <keywordThesaurus>GBIF Dataset Subtype Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_subtype.xml</keywordThesaurus>
+      </keywordSet>
+      <keywordSet>
+            <keyword>pukkellaks</keyword>
+            <keyword></keyword>
+        <keywordThesaurus>n/a</keywordThesaurus>
+      </keywordSet>
+  <intellectualRights>
+    <para>This work is licensed under a <ulink url="http://creativecommons.org/licenses/by/4.0/legalcode"><citetitle>Creative Commons Attribution (CC-BY) 4.0 License</citetitle></ulink>.</para>
+  </intellectualRights>
+  <coverage>
+      <geographicCoverage>
+          <geographicDescription>Norway</geographicDescription>
+        <boundingCoordinates>
+          <westBoundingCoordinate>5.111</westBoundingCoordinate>
+          <eastBoundingCoordinate>30.844</eastBoundingCoordinate>
+          <northBoundingCoordinate>71.066</northBoundingCoordinate>
+          <southBoundingCoordinate>58.022</southBoundingCoordinate>
+        </boundingCoordinates>
+      </geographicCoverage>
+          <taxonomicCoverage>
+              <taxonomicClassification>
+                  <taxonRankName>species</taxonRankName>
+                <taxonRankValue>Oncorhynchus gorbuscha</taxonRankValue>
+                  <commonName>Pukkellaks</commonName>
+              </taxonomicClassification>
+          </taxonomicCoverage>
+  </coverage>
+  <maintenance>
+    <description>
+      <para></para>
+    </description>
+    <maintenanceUpdateFrequency>unkown</maintenanceUpdateFrequency>
+  </maintenance>
+
+      <contact>
+    <individualName>
+        <givenName>Ingebrigt</givenName>
+      <surName>Uglem</surName>
+    </individualName>
+    <organizationName>Norwegian Institute for Nature Research</organizationName>
+    <positionName>Researcher</positionName>
+    <address>
+        <deliveryPoint>Postboks 5685 Torgarden,</deliveryPoint>
+        <city>TRONDHEIM</city>
+        <postalCode>7485</postalCode>
+        <country>NO</country>
+    </address>
+    <electronicMailAddress>ingebrigt.uglem@nina.no</electronicMailAddress>
+      </contact>
+  <methods>
+        <methodStep>
+          <description>
+            <para></para>
+          </description>
+        </methodStep>
+  </methods>
+</dataset>
+  <additionalMetadata>
+    <metadata>
+      <gbif>
+          <dateStamp>2019-03-25T12:28:17.446+01:00</dateStamp>
+          <hierarchyLevel>dataset</hierarchyLevel>
+            <citation>Hårdensson Berntsen H, Uglem I (2019): Pukkellaks i Norge 2017. v1.0. Norwegian Institute for Nature Research. Dataset/Occurrence. http://data.nina.no:8080/ipt/resource?r=pukkellaks2019&amp;v=1.0</citation>
+          <resourceLogoUrl>http://www.nina.no/images/logo_liten_bare_NINA.jpg</resourceLogoUrl>
+            <formationPeriod>2017</formationPeriod>
+      </gbif>
+    </metadata>
+  </additionalMetadata>
+</eml:eml>
