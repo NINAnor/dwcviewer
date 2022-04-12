@@ -72,21 +72,24 @@ server <- function(input, output, session){
   # If there isn't an event.txt, create it
   ########################################
   else{
-    occurrence_data <- read.csv(file.path(BASE, "occurrence.txt"), sep="\t", encoding = "UTF-8") 
-      
+    occurrence_data <- fread("/home/rstudio/app/exple/occ2/occurrence.txt", sep="\t", encoding = "UTF-8", 
+                             colClasses = unlist(lapply(occ_df, class))) %>% 
+      mutate(eventDate = as.character(ymd(paste(year, month, day, sep = "/")))) %>% 
+      mutate(eventID = occurrenceID)
+    
     ### Create the event table ###
     event <- full_join(event_df, occurrence_data) %>% select(c(colnames(event_df)))
     # reformat the date
     event$date = as.Date(event$eventDate)
     event$years = as.numeric(format(event$date, format = "%Y"))
     evDate <- event %>% select(eventDate, eventID)
-
+    
     ### Create the occurrence table ###
     occurrence <- full_join(occ_df, occurrence_data) %>% select(c(colnames(occ_df))) %>% 
       full_join(., evDate, by="eventID") %>% 
       drop_na(occurrenceID)
-      occurrence$eventDate = as.Date(occurrence$eventDate)
-      occurrence$years = format(occurrence$eventDate, format = "%Y")
+    occurrence$eventDate = as.Date(occurrence$eventDate)
+    occurrence$years = format(occurrence$eventDate, format = "%Y")
   }
     
   # Get the citation of this dataset

@@ -1,0 +1,131 @@
+<eml:eml xmlns:eml="eml://ecoinformatics.org/eml-2.1.1"
+         xmlns:dc="http://purl.org/dc/terms/"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="eml://ecoinformatics.org/eml-2.1.1 http://rs.gbif.org/schema/eml-gbif-profile/1.1/eml.xsd"
+         packageId="d27fd37e-a619-4326-b294-b3661bee57fe/v1.1" system="http://gbif.org" scope="system"
+         xml:lang="eng">
+
+<dataset>
+  <alternateIdentifier>d27fd37e-a619-4326-b294-b3661bee57fe</alternateIdentifier>
+  <alternateIdentifier>https://ipt.nina.no/resource?r=harpost_harpcop</alternateIdentifier>
+  <title xml:lang="eng">HARPOST - Hoppekreps og muslingkreps</title>
+      <creator>
+    <individualName>
+        <givenName>Thomas Correll</givenName>
+      <surName>Jensen</surName>
+    </individualName>
+    <organizationName>NINA</organizationName>
+    <positionName>Researcher II</positionName>
+    <address>
+        <country>NO</country>
+    </address>
+    <electronicMailAddress>thomas.jensen@nina.no</electronicMailAddress>
+      </creator>
+      <metadataProvider>
+    <individualName>
+        <givenName>Roald</givenName>
+      <surName>Vang</surName>
+    </individualName>
+    <electronicMailAddress>rv@nina.no</electronicMailAddress>
+          <userId directory="http://orcid.org/">0000-0002-4006-8689</userId>
+      </metadataProvider>
+      <associatedParty>
+    <individualName>
+        <givenName>Roald</givenName>
+      <surName>Vang</surName>
+    </individualName>
+    <electronicMailAddress>rv@nina.no</electronicMailAddress>
+    <role>user</role>
+      </associatedParty>
+  <pubDate>
+      2021-11-22
+  </pubDate>
+  <language>nor</language>
+  <abstract>
+    <para>Data collected from a survey of the Norwegian Harpacticoid copepod fauna in freshwater, as a part of the HARPOST project.</para>
+  </abstract>
+      <keywordSet>
+            <keyword>Occurrence</keyword>
+        <keywordThesaurus>GBIF Dataset Type Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_type.xml</keywordThesaurus>
+      </keywordSet>
+      <keywordSet>
+            <keyword>Occurrence</keyword>
+        <keywordThesaurus>GBIF Dataset Type Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_type_2015-07-10.xml</keywordThesaurus>
+      </keywordSet>
+  <additionalInfo>
+    <para>http://brage.bibsys.no/xmlui/bitstream/handle/11250/2365666/1/1207.pdf</para>
+  </additionalInfo>
+  <intellectualRights>
+    <para>This work is licensed under a <ulink url="http://creativecommons.org/licenses/by/4.0/legalcode"><citetitle>Creative Commons Attribution (CC-BY) 4.0 License</citetitle></ulink>.</para>
+  </intellectualRights>
+  <distribution scope="document">
+    <online>
+      <url function="information">http://hdl.handle.net/11250/2365666</url>
+    </online>
+  </distribution>
+  <coverage>
+      <geographicCoverage>
+          <geographicDescription>Norway and Svalbard</geographicDescription>
+        <boundingCoordinates>
+          <westBoundingCoordinate>5.25</westBoundingCoordinate>
+          <eastBoundingCoordinate>30.764</eastBoundingCoordinate>
+          <northBoundingCoordinate>78.655</northBoundingCoordinate>
+          <southBoundingCoordinate>58.119</southBoundingCoordinate>
+        </boundingCoordinates>
+      </geographicCoverage>
+          <taxonomicCoverage>
+              <taxonomicClassification>
+                  <taxonRankName>order</taxonRankName>
+                <taxonRankValue>Harpacticoida</taxonRankValue>
+              </taxonomicClassification>
+          </taxonomicCoverage>
+  </coverage>
+  <maintenance>
+    <description>
+      <para></para>
+    </description>
+    <maintenanceUpdateFrequency>notPlanned</maintenanceUpdateFrequency>
+  </maintenance>
+
+      <contact>
+    <individualName>
+        <givenName>Thomas Correll</givenName>
+      <surName>Jensen</surName>
+    </individualName>
+    <organizationName>NINA</organizationName>
+    <positionName>Researcher II</positionName>
+    <address>
+        <country>NO</country>
+    </address>
+    <electronicMailAddress>thomas.jensen@nina.no</electronicMailAddress>
+      </contact>
+  <project >
+    <title>Muslingkreps og hoppekreps - HARPOST</title>
+      <personnel>
+        <individualName>
+            <givenName>Thomas</givenName>
+          <surName>Correll Jenssen</surName>
+        </individualName>
+        <role>author</role>
+      </personnel>
+      <abstract>
+        <para>http://www.artsdatabanken.no/Pages/197917</para>
+      </abstract>
+      <funding>
+        <para>Artsdatabanken</para>
+      </funding>
+  </project>
+</dataset>
+  <additionalMetadata>
+    <metadata>
+      <gbif>
+          <dateStamp>2015-11-13T09:55:02.023+00:00</dateStamp>
+          <hierarchyLevel>dataset</hierarchyLevel>
+            <citation>Jensen T C (2015): Artsprosjekt_2011_HARPOST_HARPCOP. v1. Norwegian Institute for Nature Research. Dataset/Occurrence. https://ipt.nina.no/ipt/resource?r=harpost_harpcop&amp;amp;v=1.0</citation>
+          <resourceLogoUrl>http://www.nina.no/images/logo_liten_bare_NINA.jpg</resourceLogoUrl>
+            <formationPeriod>1980-2014</formationPeriod>
+          <dc:replaces>d27fd37e-a619-4326-b294-b3661bee57fe/v1.1.xml</dc:replaces>
+      </gbif>
+    </metadata>
+  </additionalMetadata>
+</eml:eml>

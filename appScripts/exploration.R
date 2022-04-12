@@ -1,32 +1,32 @@
-event <- read.csv("/home/rstudio/app/exple/data1/event.txt", sep="\t", encoding = "UTF-8") %>% select(-id)
-occ <- read.csv("/home/rstudio/app/exple/data1/occurrence.txt", sep="\t", encoding = "UTF-8") %>% select(-id) 
+#event <- read.csv("/home/rstudio/app/exple/data1/event.txt", sep="\t", encoding = "UTF-8") %>% select(-id)
+
+event_data <- fread("/home/rstudio/app/exple/data1/event.txt", sep="\t", encoding = "UTF-8", 
+                    colClasses = unlist(lapply(occ_df, class)))
+
 meta <- read_xml("/home/rstudio/app/exple/data1/eml.xml") %>% as_list()
 
-
 event_df <- initiate_event_df()
-
-library(data.table)
-
+occ_df <- initiate_occ_df()
 
 
-aa = fread("/home/rstudio/app/exple/data1/event.txt", sep="\t", encoding = "UTF-8", 
-           colClasses = unlist(lapply(event_df, class)))
+occurrence_data <- fread("/home/rstudio/app/exple/occ2/occurrence.txt", sep="\t", encoding = "UTF-8", 
+                         colClasses = unlist(lapply(occ_df, class))) %>% 
+  mutate(eventDate = as.character(ymd(paste(year, month, day, sep = "/")))) %>% 
+  mutate(eventID = occurrenceID)
 
-?fread
+### Create the event table ###
+event <- full_join(event_df, occurrence_data) %>% select(c(colnames(event_df)))
+# reformat the date
+event$date = as.Date(event$eventDate)
+event$years = as.numeric(format(event$date, format = "%Y"))
+evDate <- event %>% select(eventDate, eventID)
 
-unlist(lapply(aa, class))
-
-class(event_df)
-
-
-class(aa$modified)
-class(event_df$modified)
-
-event <- full_join(event_df, aa) %>% select(c(colnames(event_df)))
-
-colClasses
-
-
+### Create the occurrence table ###
+occurrence <- full_join(occ_df, occurrence_data) %>% select(c(colnames(occ_df))) %>% 
+  full_join(., evDate, by="eventID") %>% 
+  drop_na(occurrenceID)
+occurrence$eventDate = as.Date(occurrence$eventDate)
+occurrence$years = format(occurrence$eventDate, format = "%Y")
 
 
 
